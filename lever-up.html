@@ -517,11 +517,11 @@ var VIEWREG={front:["front_delt","chest","biceps","forearms","abs","obliques","h
 /* sessiebouwer: bibliotheek = de 24 kaarten plus basiskaarten en doelstappen; programma's verwijzen naar kaart-ID's (bron: docs/brief.md) */
 var PROGRAMS=[
  /* thuis zonder stang of ringen: alleen parallettes, vloer, muur en een bank (DECISIONS.md 2026-12-15). Geen trekoefeningen tot er een stang is */
- {n:"Thuis, fase 1",d:"Parallettes en vloer, geen stang nodig. Niveau 1 en 2",A:["p1a","p2b","pc1","c1b","l1a"],B:["p2a","bd1","c2a","c1a","l1b"]},
- {n:"Thuis, fase 2",d:"Parallettes en vloer, geen stang nodig. Niveau 2 en 3",A:["p3a","p2b","pc1","c3a","l2a"],B:["p2a","bd1","c3b","c2a","l3a"]},
- {n:"Beginner",d:"Niveau 1, 4 oefeningen per sessie",A:["p1a","t1a","c1b","l1a"],B:["p1b","t1b","c1a","l1b"]},
- {n:"Gemiddeld",d:"Niveau 2, 4 oefeningen per sessie",A:["p2a","t2a","c2a","l2a"],B:["p2b","t2b","c2b","l2b"]},
- {n:"Gevorderd",d:"Niveau 3, 4 oefeningen per sessie",A:["p3a","t3a","c3a","l3a"],B:["p3b","t3b","c3b","l3b"]}
+ {n:"Beginner, thuis",d:"Parallettes, vloer en een bank. Geen stang nodig",A:["p1a","p2b","pc1","c1b","l1a"],B:["p2a","bd1","c2a","c1a","l1b"]},
+ {n:"Gemiddeld, thuis",d:"Parallettes, vloer en een bank. Na Beginner, thuis",A:["p3a","p2b","pc1","c3a","l2a"],B:["p2a","bd1","c3b","c2a","l3a"]},
+ {n:"Beginner, met ringen",d:"Met ringen, 4 oefeningen per sessie",A:["p1a","t1a","c1b","l1a"],B:["p1b","t1b","c1a","l1b"]},
+ {n:"Gemiddeld, met ringen",d:"Met ringen, 4 oefeningen per sessie",A:["p2a","t2a","c2a","l2a"],B:["p2b","t2b","c2b","l2b"]},
+ {n:"Gevorderd, met ringen",d:"Met ringen, 4 oefeningen per sessie",A:["p3a","t3a","c3a","l3a"],B:["p3b","t3b","c3b","l3b"]}
 ];
 var RANKS=[
  [0,"Groentje","Zwaartekracht Groentje","Iedereen begint op de grond, maatje. Zwaartekracht is nu nog je vijand, maar straks je beste vriend.",0],
@@ -749,6 +749,9 @@ var NEED={t1a:"r",t2a:"r",t3b:"r",p3b:"r",t1b:"br",t2b:"br",t3a:"br",c2b:"br",fl
 /* vervangers: een stap van een pad krijgt een gelijkwaardige stap, een ondersteunende oefening de eerste vrije uit het rijtje */
 var STEP_SUB={c2b:"c3b",p3b:"p3a"};
 var SUBS={c2b:["c3b","c2a","c1b"],p3b:["p3a","p2a"]},PULL_SUBS=["pc1","bd1","l1b","c1a","c2a","c1b","c3b"];
+/* programma's tonen alleen als je de uitrusting hebt (Profiel > Uitrusting) */
+function progOk(g){return g.A.concat(g.B).every(hasGear);}
+function progHint(){return PROGRAMS.every(progOk)?'':'<p class="muted" style="margin:10px 0 0;font-size:14px">Meer programma\'s met ringen: zet Ringen aan in Profiel, bij Uitrusting.</p>';}
 function hasGear(id){var n=NEED[id],c=cfg();return !n||(n==="r"?!!c.rings:!!(c.bar||c.rings));}
 function subFor(id,taken){var ch=SUBS[id]||PULL_SUBS;for(var i=0;i<ch.length;i++)if(hasGear(ch[i])&&taken.indexOf(ch[i])<0)return ch[i];return null;}
 function stepsOf(p){var out=[];p.steps.forEach(function(id){if(hasGear(id))out.push(id);else{var x=STEP_SUB[id];if(x&&out.indexOf(x)<0&&p.steps.indexOf(x)<0)out.push(x);}});return out;}
@@ -1039,7 +1042,7 @@ function viewOnboard(){
     var st=stepsOf(p)[curStep(p)],sc=cardById(st);
     h+='<h1>Dit is jouw plan</h1>'+levBubble('Je begint bij '+sc.n+'. '+(CUES[st]||''))+'<p class="muted" style="margin-top:14px">Sessie A en B wisselen elkaar af, elk met je doelstap bovenaan.</p><div class="panel xlist" style="text-align:left">'+S.plan.A.map(function(e,i){return '<div class="xrow"><span class="xn">'+(i+1)+'</span><span class="xt">'+esc(e.n)+'</span><span class="xa">'+shortAmount(e)+'</span></div>';}).join("")+'</div><button class="btn full" data-act="obdone">Naar mijn sessie</button>';
   }
-  else h+='<h1>Kies je programma</h1><p class="muted">Je past het later altijd aan.</p><div class="pgms" style="text-align:left">'+PROGRAMS.map(function(g,i){return '<button class="pgm" data-act="obprog" data-v="'+i+'"><b>'+g.n+'</b><span>'+g.d+'</span></button>';}).join("")+'</div><div class="row2"><button class="btn2" data-act="obown">Ik stel zelf mijn programma samen</button></div>';
+  else h+='<h1>Kies je programma</h1><p class="muted">Je past het later altijd aan.</p><div class="pgms" style="text-align:left">'+PROGRAMS.map(function(g,i){return progOk(g)?'<button class="pgm" data-act="obprog" data-v="'+i+'"><b>'+g.n+'</b><span>'+g.d+'</span></button>':'';}).join("")+'</div>'+progHint()+'<div class="row2"><button class="btn2" data-act="obown">Ik stel zelf mijn programma samen</button></div>';
   return h+'</div>';
 }
 
@@ -1328,8 +1331,8 @@ function viewBuilder(){
   h+='<h2>Programma aanpassen</h2><p class="muted" style="margin:4px 0 16px">Kies een programma, voeg oefeningen toe uit de bibliotheek of pas aan. Pas bij Opslaan wordt je plan vervangen.</p>';
   h+='<label for="progname" style="margin:0 0 6px">Naam van je programma</label><input id="progname" type="text" data-f="progname" maxlength="24" placeholder="Bijvoorbeeld Zomerprogramma" value="'+esc(bldName)+'" style="margin-bottom:20px">';
   h+='<h3 style="margin:0 0 8px">Programma\'s</h3><div class="pgms">'+PROGRAMS.map(function(g,i){
-    return '<button class="pgm" data-act="bprog" data-v="'+i+'" aria-pressed="'+(bldProg===i)+'"><b>'+g.n+'</b><span>'+g.d+'</span></button>';
-  }).join("")+'</div>';
+    return progOk(g)?'<button class="pgm" data-act="bprog" data-v="'+i+'" aria-pressed="'+(bldProg===i)+'"><b>'+g.n+'</b><span>'+g.d+'</span></button>':'';
+  }).join("")+'</div>'+progHint();
   h+='<div class="seg" role="group" aria-label="Welke sessie" style="margin:20px 0 12px">'+["A","B"].map(function(t){return '<button data-act="bty" data-v="'+t+'" aria-pressed="'+(bldType===t)+'">Sessie '+t+'</button>';}).join("")+'</div>';
   h+='<div class="panel">';
   if(!list.length)h+='<p class="muted">Nog geen oefeningen. Laad een programma of voeg er een toe.</p>';
