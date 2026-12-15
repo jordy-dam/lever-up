@@ -1,0 +1,19 @@
+# Lever-up sync op de Pi. Starten vanuit deze map: docker compose up -d
+# Database op de LaCie (niet op de SD-kaart). Poort alleen op localhost;
+# van buiten via: sudo tailscale serve --bg --https=8443 http://127.0.0.1:8787
+services:
+  lever-up-sync:
+    image: python:3.13-alpine
+    container_name: lever-up-sync
+    working_dir: /app
+    command: ["python", "-u", "sync.py"]
+    environment:
+      DB_PATH: /data/lever-up.db
+      HOST: 0.0.0.0
+      PORT: "8787"
+    volumes:
+      - ./sync.py:/app/sync.py:ro
+      - /mnt/backup/lever-up:/data
+    ports:
+      - "127.0.0.1:8787:8787"
+    restart: unless-stopped

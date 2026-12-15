@@ -574,7 +574,39 @@ function save(){
       try{dbRef.set({json:JSON.stringify(S)}).catch(function(){});}catch(e){}
     },600);
   }
+  piPush();
 }
+/* sync met de Pi: localStorage blijft de eerste opslag, de Pi krijgt een kopie (zie DECISIONS.md 2026-12-15).
+   Het adres staat in een eigen sleutel, niet in de stand en niet in de code. Pushen pas na een geslaagde pull,
+   zodat een leeg nieuw toestel de Pi nooit overschrijft. */
+var PIKEY="lever-up-sync",piTimer=null,piReady=false,piStat={s:"",at:0};
+function piUrl(){try{return (localStorage.getItem(PIKEY)||"").trim().replace(/\/+$/,"");}catch(e){return "";}}
+function piFetch(method,body,keep){return fetch(piUrl()+"/api/state",{method:method,headers:{"Content-Type":"application/json","X-Lever-Up":"1"},body:body,cache:"no-store",keepalive:!!keep});}
+function piAdopt(remote){
+  if(!remote||!remote.plan||(remote.updatedAt||0)<=(S.updatedAt||0))return false;
+  S=remote;try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}render();return true;
+}
+function piPull(){
+  if(DEMO||!piUrl())return Promise.resolve();
+  return piFetch("GET").then(function(r){
+    if(r.status===204)return null;if(!r.ok)throw 0;return r.json();
+  }).then(function(remote){
+    piReady=true;piStat={s:"ok",at:Date.now()};
+    if(!piAdopt(remote)&&(S.updatedAt||0)>((remote&&remote.updatedAt)||0))piPush(0);
+  }).catch(function(){piStat={s:"off",at:Date.now()};});
+}
+function piPush(delay){
+  if(DEMO||!piUrl()||!piReady)return;
+  clearTimeout(piTimer);
+  piTimer=setTimeout(function(){
+    var body=JSON.stringify(S);
+    piFetch("PUT",body,body.length<60000).then(function(r){
+      if(r.status===409)return r.json().then(piAdopt);
+      if(!r.ok)throw 0;piStat={s:"ok",at:Date.now()};
+    }).catch(function(){piStat={s:"off",at:Date.now()};});
+  },delay==null?4000:delay);
+}
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")piPull();else if(piTimer)piPush(0);});
 function initDb(){
   if(DEMO)return;
   if(!window.claude||!window.claude.use) return;
@@ -1350,8 +1382,10 @@ function viewProfile(){
     '<div class="setcol"><b>Trainingsdagen</b><div class="dayrow" role="group" aria-label="Trainingsdagen">'+[1,2,3,4,5,6,0].map(function(n){return '<button data-act="cfgday" data-v="'+n+'" aria-pressed="'+(trainDays().indexOf(n)>-1)+'">'+DAYN[n]+'</button>';}).join("")+'</div></div>'+
     setRow("Geluid",toggle("sound",cfg().sound!==false,"Geluid"))+
     setRow("Trillen",toggle("haptics",cfg().haptics!==false,"Trillen")));
-  h+=fold("data","Gegevens","back-up en wissen",
-    '<p class="muted" style="font-size:14px;margin-bottom:12px">Alles staat alleen op dit toestel. Sla regelmatig een back-up op, vooral voor je een telefoon wisselt.</p>'+
+  var pu=piUrl(),pst=!pu?"Niet ingesteld":piStat.s==="ok"?"Verbonden, laatst om "+pad(new Date(piStat.at).getHours())+":"+pad(new Date(piStat.at).getMinutes()):piStat.s==="off"?"Pi niet bereikbaar. Alles staat wel op dit toestel.":"Bezig met verbinden...";
+  h+=fold("data","Gegevens",pu&&piStat.s==="ok"?"Pi verbonden":"back-up en wissen",
+    '<p class="muted" style="font-size:14px;margin-bottom:12px">'+(pu?'Alles staat op dit toestel, met een kopie op je Pi.':'Alles staat alleen op dit toestel. Sla regelmatig een back-up op, vooral voor je een telefoon wisselt.')+'</p>'+
+    '<div class="setcol"><b>Sync met de Pi</b><input type="text" id="piurl" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://jouw-pi.ts.net:8443" value="'+esc(pu)+'" aria-label="Adres van de Pi"><p class="muted" style="font-size:14px;margin:8px 0 10px" role="status">'+pst+'</p><button class="btn ghost full" data-act="piset">'+(pu?'Opnieuw verbinden':'Verbinden')+'</button></div><div style="height:16px"></div>'+
     '<button class="btn ghost full" data-act="export">Back-up opslaan</button><div style="height:8px"></div>'+
     '<button class="btn ghost full" data-act="importpick">Back-up terugzetten</button><input id="impfile" type="file" accept="application/json,.json" hidden>'+
     '<button class="linkbtn" data-act="wipe" style="color:#ffb4a8">'+(wipeArmed?'Zeker weten? Tik nogmaals om alles te wissen':'Alles wissen')+'</button>');
@@ -1408,6 +1442,12 @@ document.getElementById("app").addEventListener("click",function(ev){
     try{file=new File([txt],fname,{type:"application/json"});}catch(e){}
     if(file&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:"Lever-up back-up"}).catch(function(){});return;}
     var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"application/json"}));a.download=fname;document.body.appendChild(a);a.click();a.remove();toast("Back-up opgeslagen");return;}
+  if(act==="piset"){
+    var pv=(document.getElementById("piurl").value||"").trim();
+    if(pv&&!/^https:\/\/|^http:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(pv)){toast("Gebruik een https-adres");return;}
+    try{if(pv)localStorage.setItem(PIKEY,pv);else localStorage.removeItem(PIKEY);}catch(e){}
+    piReady=false;piStat={s:"",at:0};render();
+    piPull().then(function(){render();if(pv)toast(piStat.s==="ok"?"Verbonden met de Pi":"Pi niet bereikbaar");});return;}
   if(act==="importpick"){document.getElementById("impfile").click();return;}
   if(act==="wipe"){
     if(!wipeArmed){wipeArmed=true;render();setTimeout(function(){if(wipeArmed){wipeArmed=false;if(tab==="profile")render();}},4000);return;}
@@ -1555,6 +1595,7 @@ document.getElementById("app").addEventListener("submit",function(ev){
 
 render();
 setTimeout(initDb,0);
+setTimeout(function(){piPull().then(function(){if(piUrl())render();});},0);
 if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
 if(!/[?&]nobadges/.test(location.search))checkBadges(true);
