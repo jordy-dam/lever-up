@@ -87,6 +87,10 @@ label{display:block;font-weight:600;margin:12px 0 6px}
 .ml{position:absolute;inset:0;background:rgba(255,255,255,.16);-webkit-mask:var(--m) center/100% 100% no-repeat;mask:var(--m) center/100% 100% no-repeat}
 .ml.p{background:var(--accent)}
 .ml.s{background:var(--accent-mid)}
+.ml.l1{background:color-mix(in srgb,var(--accent) 34%,transparent)}.ml.l2{background:color-mix(in srgb,var(--accent) 50%,transparent)}.ml.l3{background:color-mix(in srgb,var(--accent) 67%,transparent)}.ml.l4{background:color-mix(in srgb,var(--accent) 84%,transparent)}.ml.l5{background:var(--accent)}
+.mleg{display:flex;align-items:flex-end;gap:6px;margin-top:14px;font-size:12px;color:var(--muted);font-weight:600}
+.mleg i{display:block;height:10px;border-radius:3px;margin-bottom:4px}.mleg span{flex:1;text-align:center}
+.mleg .l0 i{background:rgba(255,255,255,.16)}.mleg .l1 i{background:color-mix(in srgb,var(--accent) 34%,transparent)}.mleg .l2 i{background:color-mix(in srgb,var(--accent) 50%,transparent)}.mleg .l3 i{background:color-mix(in srgb,var(--accent) 67%,transparent)}.mleg .l4 i{background:color-mix(in srgb,var(--accent) 84%,transparent)}.mleg .l5 i{background:var(--accent)}
 .mkey{margin-top:14px;font-size:14px;line-height:1.5}
 .mkey p{margin-bottom:4px}
 .mkey p::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;background:var(--accent);vertical-align:-1px}
@@ -550,7 +554,7 @@ if(DEMO){
   S.sessions=[35,31,28,24,21,17,14,10,7,3,1,0].map(function(n,i){return {date:dd(n),type:i%2?"B":"A",sets:9};});
   S.cards={p1a:2,p2b:1,t1a:1,c1b:3,l1a:1,p3a:1,t2a:1,l2b:1};
   S.skills={p1a:"beheerst",p1b:"beheerst",t1a:"beheerst",t1b:"beheerst",c1a:"beheerst",c1b:"beheerst",l1a:"bezig",p2a:"bezig"};
-  S.goal="fl";S.skills.c2a="beheerst";S.sessions.slice(-3).forEach(function(x){x.ex=[{n:"Pike push-ups",d:3,s:3}];});S.cardLog=[dd(0)];
+  S.goal="fl";S.skills.c2a="beheerst";S.sessions.slice(-3).forEach(function(x,i){x.ex=i%2?[{n:"Split squats",d:3,s:3},{n:"Tuck L-sit op parallettes",d:3,s:3},{n:"Dead bug",d:2,s:3}]:[{n:"Parallette push-ups",d:3,s:3},{n:"Pike push-ups",d:3,s:3},{n:"Hollow hold",d:3,s:3}];});S.cardLog=[dd(0)];
 }
 
 function load(){
@@ -1038,10 +1042,11 @@ function viewToday(){
 
 /* scherm 1: oefening uitgelicht */
 function muscleMap(m){
+  var cls=typeof m==="function"?m:function(r){return m[0].indexOf(r)>-1?"p":m[1].indexOf(r)>-1?"s":"";};
   function layer(v,r,c){return '<i class="ml'+(c?' '+c:'')+'" data-r="'+r+'" style="--m:url(assets/muscles/m/'+v+'-'+r+'.png)"></i>';}
   return '<div class="mmap" aria-hidden="true">'+["front","back"].map(function(v){
     return '<div class="mview">'+layer(v,"body","")+VIEWREG[v].map(function(r){
-      var c=m[0].indexOf(r)>-1?"p":m[1].indexOf(r)>-1?"s":"";return c?layer(v,r,c):"";
+      var c=cls(r);return c?layer(v,r,c):"";
     }).join("")+'</div>';
   }).join("")+'</div>';
 }
@@ -1136,18 +1141,22 @@ function padPanel(){
   });
   return '<button class="panel padp" data-act="tree"><div class="k">Jouw pad</div><div class="chain" role="img" aria-label="'+(p.steps.length-left)+' van '+p.steps.length+' stappen beheerst">'+ch+'</div><b>'+(done?'Doel bereikt: '+p.n:'Nog '+left+(left===1?' stap':' stappen')+' tot '+p.n)+'</b><span>'+(done?'Tijd voor een nieuw doel.':'Nu: '+esc(cardById(p.steps[ci]).n))+'</span></button>';
 }
+/* weekkaart: rondes per spiergroep sinds maandag (secundair telt 0,4), vaste schaal zodat een lichte week er licht uitziet */
+var MSTEPS=[3,6,10,15];
 function muscleCard(){
-  var cut=Date.now()-28*864e5,load={},keys=Object.keys(MLABEL);
+  var cut=weekStart(new Date()).getTime(),load={},keys=Object.keys(MLABEL);
   S.sessions.forEach(function(x){
     if(!x.ex||parseYmd(x.date).getTime()<cut)return;
     x.ex.forEach(function(e){var m=MUSCLES[String(e.n).toLowerCase()];if(!m)return;m[0].forEach(function(k){load[k]=(load[k]||0)+e.d;});m[1].forEach(function(k){load[k]=(load[k]||0)+e.d*.4;});});
   });
-  var mx=Math.max.apply(null,keys.map(function(k){return load[k]||0;}));
-  if(!mx)return '<div class="panel"><div class="k mk">Wat je traint</div><p class="muted" style="margin:0">Doe een sessie, dan kleurt hier je spierkaart in.</p></div>';
-  var P=keys.filter(function(k){return (load[k]||0)>=mx*.55;}),Sx=keys.filter(function(k){return (load[k]||0)>=mx*.15&&P.indexOf(k)<0;}),
-    top=keys.filter(function(k){return (load[k]||0)>0;}).sort(function(a,b){return load[b]-load[a];}).slice(0,3),low=keys.filter(function(k){return !(load[k]>0);}).slice(0,3);
+  function lv(k){var v=load[k]||0;if(!v)return 0;for(var i=0;i<MSTEPS.length;i++)if(v<MSTEPS[i])return i+1;return 5;}
+  var top=keys.filter(function(k){return lv(k)>0;}).sort(function(a,b){return load[b]-load[a];}).slice(0,3),none=keys.filter(function(k){return !lv(k);});
   function nm(l){return l.map(function(k){return MLABEL[k].toLowerCase();}).join(", ");}
-  return '<div class="panel"><div class="k mk">Wat je traint <span>laatste 4 weken</span></div>'+muscleMap([P,Sx])+'<p class="mtxt"><b>Meest:</b> '+nm(top)+(low.length?'<br><b>Nog weinig:</b> '+nm(low):'')+'</p></div>';
+  var leg=["0","1–2","3–5","6–9","10–14","15+"].map(function(t,i){return '<span class="l'+i+'"><i></i>'+t+'</span>';}).join("");
+  var map=muscleMap(function(r){var l=lv(r);return l?"l"+l:"";});
+  return '<div class="panel"><div class="k mk">Wat je traint <span>deze week, sinds maandag</span></div>'+map+
+    '<div class="mleg" role="img" aria-label="Kleur per spiergroep: rondes deze week, van licht naar zwaar">'+leg+'</div>'+
+    '<p class="mtxt">'+(top.length?'<b>Meest:</b> '+nm(top)+'<br>':'Nog geen sessie deze week.<br>')+(none.length?'<b>Nog niets:</b> '+nm(none):'<b>Alles geraakt deze week.</b>')+'</p></div>';
 }
 function milesPanel(){
   var B=badgeList(),got=function(b){return S.badges&&S.badges[b.id]!==undefined||b.ok;},earned=B.filter(got),nxt=B.filter(function(b){return !got(b);})[0];
