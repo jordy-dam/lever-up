@@ -130,16 +130,17 @@ label{display:block;font-weight:600;margin:12px 0 6px}
 .carousel::-webkit-scrollbar{display:none}
 .wrap{background:var(--accent-soft)}
 .wrap .k{font-size:14px;font-weight:700;color:var(--accent)}
-.kc{flex:none;width:220px;height:320px;scroll-snap-align:center;display:flex;flex-direction:column;gap:10px;padding:14px;background:var(--card);border:var(--ew) solid var(--edge);box-shadow:0 var(--sh) 0 var(--edge);border-radius:var(--rl);opacity:.92;transition:transform .25s cubic-bezier(.22,1,.36,1),opacity .25s,border-color .25s}
+.kc{flex:none;width:220px;height:290px;scroll-snap-align:center;display:flex;flex-direction:column;gap:10px;padding:14px;background:var(--card);border:var(--ew) solid var(--edge);box-shadow:0 var(--sh) 0 var(--edge);border-radius:var(--rl);opacity:.92;transition:transform .25s cubic-bezier(.22,1,.36,1),opacity .25s,border-color .25s}
 .carousel.picked .kc{opacity:.5;transform:scale(.92)}
 .carousel.picked .kc.on{opacity:1;transform:none;box-shadow:0 0 0 3px var(--accent)}
 .kc-top{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600;color:var(--muted)}
 .dots{display:flex;gap:4px}
 .dots i{width:8px;height:8px;border-radius:50%;background:var(--tint)}
 .dots i.on{background:var(--accent)}
-.kc-pic{position:relative;flex:1;min-height:0;border-radius:var(--rs);background:var(--well);border:1px dashed rgba(255,255,255,.14);overflow:hidden}
+.kc-pic{position:relative;flex:none;aspect-ratio:4/3;border-radius:var(--rs);background:var(--well);border:1px dashed rgba(255,255,255,.14);overflow:hidden}
 .kc-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.kc-name{font-family:var(--display);font-weight:800;font-size:19px;line-height:1.1;text-align:center;text-wrap:balance}
+.kc-pic:has(img){border-style:solid;border-color:transparent}
+.kc-name{display:grid;place-items:center;min-height:2.2em;margin-top:auto;font-family:var(--display);font-weight:800;font-size:19px;line-height:1.1;text-align:center;text-wrap:balance}
 .kc-amt{align-self:center;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:3px 14px;font-family:var(--display);font-weight:700;font-size:16px}
 .cmatrix{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .cmatrix h4{margin:0 0 2px;text-align:center;font-size:12px;font-weight:600;color:var(--muted)}
