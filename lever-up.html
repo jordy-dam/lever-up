@@ -566,7 +566,8 @@ function load(){
 }
 function save(){
   if(DEMO)return;
-  S.updatedAt=Date.now();
+  /* altijd later dan de vorige stand, ook als de klok van dit toestel achterloopt */
+  S.updatedAt=Math.max(Date.now(),(S.updatedAt||0)+1);
   try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
   if(dbRef){
     clearTimeout(saveTimer);
@@ -579,12 +580,23 @@ function save(){
 /* sync met de Pi: localStorage blijft de eerste opslag, de Pi krijgt een kopie (zie DECISIONS.md 2026-12-15).
    Het adres staat in een eigen sleutel, niet in de stand en niet in de code. Pushen pas na een geslaagde pull,
    zodat een leeg nieuw toestel de Pi nooit overschrijft. */
-var PIKEY="lever-up-sync",piTimer=null,piReady=false,piStat={s:"",at:0};
+var PIKEY="lever-up-sync",PIBASE="lever-up-sync-at",piTimer=null,piReady=false,piStat={s:"",at:0};
+function piHas(o){return !!(o&&((o.sessions&&o.sessions.length)||(o.weights&&o.weights.length)||(o.skills&&Object.keys(o.skills).length)));}
+function piSynced(){try{localStorage.setItem(PIBASE,String(S.updatedAt||0));}catch(e){}}
+function piFirst(){try{return !localStorage.getItem(PIBASE);}catch(e){return true;}}
 function piUrl(){try{return (localStorage.getItem(PIKEY)||"").trim().replace(/\/+$/,"");}catch(e){return "";}}
 function piFetch(method,body,keep){return fetch(piUrl()+"/api/state",{method:method,headers:{"Content-Type":"application/json","X-Lever-Up":"1"},body:body,cache:"no-store",keepalive:!!keep});}
 function piAdopt(remote){
   if(!remote||!remote.plan||(remote.updatedAt||0)<=(S.updatedAt||0))return false;
-  S=remote;try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}render();return true;
+  try{if(piHas(S))localStorage.setItem(KEY+"-voor-sync",JSON.stringify(S));}catch(e){}
+  S=remote;try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}piSynced();render();return true;
+}
+function piKeep(rt){if((S.updatedAt||0)<rt)S.updatedAt=rt;save();piPush(0);}
+/* eerste verbinding van dit toestel terwijl hier én op de Pi data staat: nooit stil overschrijven, vragen */
+function piChoose(remote){
+  var n=function(o){return (o.sessions||[]).length+" sessies, "+(o.weights||[]).length+" wegingen";};
+  var keep=window.confirm("Op dit toestel en op de Pi staat een andere stand.\n\nDit toestel: "+n(S)+"\nPi: "+n(remote)+"\n\nOK houdt de stand van dit toestel. Annuleren neemt de stand van de Pi over.");
+  if(keep)piKeep(remote.updatedAt||0);else{S.updatedAt=0;piAdopt(remote);}
 }
 function piPull(){
   if(DEMO||!piUrl())return Promise.resolve();
@@ -592,7 +604,15 @@ function piPull(){
     if(r.status===204)return null;if(!r.ok)throw 0;return r.json();
   }).then(function(remote){
     piReady=true;piStat={s:"ok",at:Date.now()};
-    if(!piAdopt(remote)&&(S.updatedAt||0)>((remote&&remote.updatedAt)||0))piPush(0);
+    var rt=(remote&&remote.updatedAt)||0,lt=S.updatedAt||0;
+    /* eerste verbinding: wie data heeft wint, niet wie de nieuwste tijd heeft; hebben beide data, dan vragen */
+    if(remote&&rt!==lt&&piFirst()){
+      var hl=piHas(S),hr=piHas(remote);
+      if(hl&&hr)return piChoose(remote);
+      if(hl){piKeep(rt);return;}
+      if(hr){S.updatedAt=0;piAdopt(remote);return;}
+    }
+    if(!piAdopt(remote)&&lt>rt)piPush(0);else if(rt===lt)piSynced();
   }).catch(function(){piStat={s:"off",at:Date.now()};});
 }
 function piPush(delay){
@@ -602,7 +622,7 @@ function piPush(delay){
     var body=JSON.stringify(S);
     piFetch("PUT",body,body.length<60000).then(function(r){
       if(r.status===409)return r.json().then(piAdopt);
-      if(!r.ok)throw 0;piStat={s:"ok",at:Date.now()};
+      if(!r.ok)throw 0;piStat={s:"ok",at:Date.now()};piSynced();
     }).catch(function(){piStat={s:"off",at:Date.now()};});
   },delay==null?4000:delay);
 }
