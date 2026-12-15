@@ -21,7 +21,7 @@ Persoonlijke calisthenics-app (parallettes en ringen), één gebruiker, Nederlan
 ## Harde regels
 
 - Geen backend, accounts of advertenties. Enige uitzondering: de sync-server op de Pi (`server/`, zie `DECISIONS.md` 2026-12-15). De app moet zonder die server blijven werken.
-- Verzin geen oefeningen in `plan.A` / `plan.B`: vraag Jordy om het echte programma. De voorgestelde programma's in de sessiebouwer komen alleen uit de 24 kaarten van de brief.
+- Verzin geen oefeningen in `plan.A` / `plan.B`: vraag Jordy om het echte programma. De voorgestelde programma's in de sessiebouwer komen alleen uit de 24 kaarten van de brief en de vijf basiskaarten (`BASIS`, zie `DECISIONS.md` 2026-12-15).
 - Kaart-ID's (`p1a` ... `l3b`) en de 16 spiergroep-ID's blijven vast.
 - Spierkaart: AI-plaatje voor- en achterkant (`assets/muscles/front.png`, `back.png`) plus per regio een masker (`assets/muscles/m/<view>-<regio>.png`, gemaakt door segmentatie van de vlakken). Regio-ID's blijven de 16 vaste ID's.
 - Aanraakdoelen minstens 48 px, reduced motion respecteren.

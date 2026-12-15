@@ -504,15 +504,20 @@ var MUSCLES={
  "split squats":[["quads","glutes"],["hamstrings","calves"]],
  "wall sit":[["quads"],["glutes","calves"]],
  "pistol squat naar bank":[["quads","glutes"],["hamstrings","calves","abs"]],
- "jump squats":[["quads","glutes","calves"],["hamstrings"]]
+ "jump squats":[["quads","glutes","calves"],["hamstrings"]],
+ "prone cobra":[["upper_back","rear_delt","lower_back"],["glutes"]],
+ "bird dog":[["lower_back","glutes"],["abs","rear_delt"]],
+ "side plank":[["obliques"],["abs","glutes","front_delt"]],
+ "calf raises":[["calves"],[]],
+ "frog stand":[["front_delt","triceps","forearms"],["abs","chest"]]
 };
 /* spierkaart: plaatje assets/muscles/<voor|achter>.png, per regio een masker assets/muscles/m/<view>-<regio>.png */
 var VIEWREG={front:["front_delt","chest","biceps","forearms","abs","obliques","hip_flexors","quads","calves"],back:["rear_delt","upper_back","lats","lower_back","triceps","forearms","glutes","hamstrings","calves"]};
-/* sessiebouwer: bibliotheek = de 24 kaarten; programma's verwijzen naar kaart-ID's (bron: docs/brief.md) */
+/* sessiebouwer: bibliotheek = de 24 kaarten plus basiskaarten en doelstappen; programma's verwijzen naar kaart-ID's (bron: docs/brief.md) */
 var PROGRAMS=[
  /* thuis zonder stang of ringen: alleen parallettes, vloer, muur en een bank (DECISIONS.md 2026-12-15). Geen trekoefeningen tot er een stang is */
- {n:"Thuis, fase 1",d:"Parallettes en vloer, geen stang nodig. Niveau 1 en 2",A:["p1a","p2b","c1b","l1a"],B:["p2a","c2a","c1a","l1b"]},
- {n:"Thuis, fase 2",d:"Parallettes en vloer, geen stang nodig. Niveau 2 en 3",A:["p3a","p2b","c3a","l2a"],B:["p2a","c3b","c2a","l3a"]},
+ {n:"Thuis, fase 1",d:"Parallettes en vloer, geen stang nodig. Niveau 1 en 2",A:["p1a","p2b","pc1","c1b","l1a"],B:["p2a","bd1","c2a","c1a","l1b"]},
+ {n:"Thuis, fase 2",d:"Parallettes en vloer, geen stang nodig. Niveau 2 en 3",A:["p3a","p2b","pc1","c3a","l2a"],B:["p2a","bd1","c3b","c2a","l3a"]},
  {n:"Beginner",d:"Niveau 1, 4 oefeningen per sessie",A:["p1a","t1a","c1b","l1a"],B:["p1b","t1b","c1a","l1b"]},
  {n:"Gemiddeld",d:"Niveau 2, 4 oefeningen per sessie",A:["p2a","t2a","c2a","l2a"],B:["p2b","t2b","c2b","l2b"]},
  {n:"Gevorderd",d:"Niveau 3, 4 oefeningen per sessie",A:["p3a","t3a","c3a","l3a"],B:["p3b","t3b","c3b","l3b"]}
@@ -547,7 +552,13 @@ var EXTRA=[
  {id:"hs1",s:"push",l:4,n:"Wall plank",a:"30 sec"},{id:"hs2",s:"push",l:4,n:"Handstand tegen de muur",a:"20 sec"},
  {id:"hs3",s:"push",l:4,n:"Handstand met muurtikjes",a:"10 sec"},{id:"hs4",s:"push",l:4,n:"Vrije handstand",a:"5 sec"}
 ];
-var ALL=DECK.concat(EXTRA);
+/* basiskaarten (DECISIONS.md 2026-12-15): vullen gaten zonder stang (rug, onderrug, schuine buik, kuiten, balans); niet in het trekdeck, wel in bibliotheek, vaardigheden en sessies */
+var BASIS=[
+ {id:"pc1",s:"pull",l:1,n:"Prone cobra",a:"20 sec"},{id:"bd1",s:"core",l:1,n:"Bird dog",a:"8 per kant"},
+ {id:"sp1",s:"core",l:2,n:"Side plank",a:"20 sec per kant"},{id:"cr1",s:"legs",l:1,n:"Calf raises",a:"15 reps"},
+ {id:"fs1",s:"push",l:2,n:"Frog stand",a:"15 sec"}
+];
+var ALL=DECK.concat(BASIS,EXTRA);
 /* paden: steps = kaart-ID's in volgorde, A/B = ondersteunende oefeningen per sessie (de huidige stap staat altijd bovenaan) */
 var PATHS=[
  {id:"fl",n:"Front lever",d:"Horizontaal hangen, recht als een plank",steps:["t1b","c2a","t3a","fl1","fl2","fl3","fl4","fl5"],A:["t3b","c3b","l2a"],B:["t2a","c2b","l1b"]},
@@ -736,7 +747,7 @@ function pathById(id){return PATHS.filter(function(p){return p.id===id;})[0]||nu
 var NEED={t1a:"r",t2a:"r",t3b:"r",p3b:"r",t1b:"br",t2b:"br",t3a:"br",c2b:"br",fl1:"br",fl2:"br",fl3:"br",fl4:"br",fl5:"br"};
 /* vervangers: een stap van een pad krijgt een gelijkwaardige stap, een ondersteunende oefening de eerste vrije uit het rijtje */
 var STEP_SUB={c2b:"c3b",p3b:"p3a"};
-var SUBS={c2b:["c3b","c2a","c1b"],p3b:["p3a","p2a"]},PULL_SUBS=["l1b","c1a","c2a","c1b","c3b"];
+var SUBS={c2b:["c3b","c2a","c1b"],p3b:["p3a","p2a"]},PULL_SUBS=["pc1","bd1","l1b","c1a","c2a","c1b","c3b"];
 function hasGear(id){var n=NEED[id],c=cfg();return !n||(n==="r"?!!c.rings:!!(c.bar||c.rings));}
 function subFor(id,taken){var ch=SUBS[id]||PULL_SUBS;for(var i=0;i<ch.length;i++)if(hasGear(ch[i])&&taken.indexOf(ch[i])<0)return ch[i];return null;}
 function stepsOf(p){var out=[];p.steps.forEach(function(id){if(hasGear(id))out.push(id);else{var x=STEP_SUB[id];if(x&&out.indexOf(x)<0&&p.steps.indexOf(x)<0)out.push(x);}});return out;}
@@ -813,7 +824,7 @@ function avatarPicker(act,cur){
   }).join("")+'</div>';
 }
 /* tips van Lev (docs/lev-tips.md): een aanwijzing per kaart, en algemene tips in Profiel */
-var CUES={"p1a": "Één rechte lijn, billen niet omhoog. Hoe lager de bank, hoe zwaarder het wordt.", "p1b": "Tel rustig tot drie omlaag. Ellebogen schuin naar achter, niet wijd.", "p2a": "Span je buik alsof iemand je een por geeft, en zak met borst en neus tegelijk.", "p2b": "Heupen hoog, hoofd tussen je armen. Duw omhoog alsof je door het plafond wilt.", "p3a": "Polsen recht onder je schouders. Zak diep, maar blijf stevig in je schouders.", "p3b": "Ringen dicht bij je lijf en stil. Wiebelen betekent: even makkelijker maken.", "t1a": "Trek eerst je schouderbladen naar elkaar, dan pas met je ellebogen.", "t1b": "Armen blijven recht, je trekt alleen je schouders omlaag. Kleine beweging, groot effect.", "t2a": "Lichaam als een plank, borst naar de ringen, ellebogen langs je ribben.", "t2b": "Spring omhoog en zak in vijf tellen. Niet vallen onderaan.", "t3a": "Begin elke trek met je schouders omlaag. Kin over de stang, nek niet vooruit.", "t3b": "Hoger is zwaarder. Blijf recht: je heupen laten zakken telt niet.", "c1a": "Onderrug blijft op de grond. Langzaam, en adem uit als je strekt.", "c1b": "Ellebogen onder je schouders, billen in lijn. Liever 20 seconden netjes dan 60 slap.", "c2a": "Onderrug plat, kin naar je borst. Lukt het niet? Buig je knieën iets.", "c2b": "Niet zwaaien. Til je knieën met je buik, niet met vaart.", "c3a": "Duw je schouders weg van je oren en trek je knieën naar je borst. Kort beginnen is prima.", "c3b": "Blijf één stijve boog en schommel. Verlies je de boog? Dan is het genoeg.", "l1a": "Knieën volgen je tenen, borst omhoog. Zak tot het goed voelt, niet verder.", "l1b": "Duw door je hielen en knijp boven even je billen samen.", "l2a": "Stap ver genoeg naar voren en zak recht omlaag, niet vooroverbuigen.", "l2b": "Rug plat tegen de muur, knieën boven je enkels. Blijf rustig doorademen.", "l3a": "Zak langzaam naar de bank en kom zonder zwaaien weer omhoog. Arm naar voren houdt je in balans.", "l3b": "Land zacht op je voeten met licht gebogen knieën. Slordig geworden? Dan stop je."};
+var CUES={"p1a": "Één rechte lijn, billen niet omhoog. Hoe lager de bank, hoe zwaarder het wordt.", "p1b": "Tel rustig tot drie omlaag. Ellebogen schuin naar achter, niet wijd.", "p2a": "Span je buik alsof iemand je een por geeft, en zak met borst en neus tegelijk.", "p2b": "Heupen hoog, hoofd tussen je armen. Duw omhoog alsof je door het plafond wilt.", "p3a": "Polsen recht onder je schouders. Zak diep, maar blijf stevig in je schouders.", "p3b": "Ringen dicht bij je lijf en stil. Wiebelen betekent: even makkelijker maken.", "t1a": "Trek eerst je schouderbladen naar elkaar, dan pas met je ellebogen.", "t1b": "Armen blijven recht, je trekt alleen je schouders omlaag. Kleine beweging, groot effect.", "t2a": "Lichaam als een plank, borst naar de ringen, ellebogen langs je ribben.", "t2b": "Spring omhoog en zak in vijf tellen. Niet vallen onderaan.", "t3a": "Begin elke trek met je schouders omlaag. Kin over de stang, nek niet vooruit.", "t3b": "Hoger is zwaarder. Blijf recht: je heupen laten zakken telt niet.", "c1a": "Onderrug blijft op de grond. Langzaam, en adem uit als je strekt.", "c1b": "Ellebogen onder je schouders, billen in lijn. Liever 20 seconden netjes dan 60 slap.", "c2a": "Onderrug plat, kin naar je borst. Lukt het niet? Buig je knieën iets.", "c2b": "Niet zwaaien. Til je knieën met je buik, niet met vaart.", "c3a": "Duw je schouders weg van je oren en trek je knieën naar je borst. Kort beginnen is prima.", "c3b": "Blijf één stijve boog en schommel. Verlies je de boog? Dan is het genoeg.", "l1a": "Knieën volgen je tenen, borst omhoog. Zak tot het goed voelt, niet verder.", "l1b": "Duw door je hielen en knijp boven even je billen samen.", "l2a": "Stap ver genoeg naar voren en zak recht omlaag, niet vooroverbuigen.", "l2b": "Rug plat tegen de muur, knieën boven je enkels. Blijf rustig doorademen.", "l3a": "Zak langzaam naar de bank en kom zonder zwaaien weer omhoog. Arm naar voren houdt je in balans.", "l3b": "Land zacht op je voeten met licht gebogen knieën. Slordig geworden? Dan stop je.", "pc1": "Op je buik, duimen omhoog. Til borst en handen net los en knijp je schouderbladen naar elkaar. Nek lang, blik naar de vloer.", "bd1": "Strek tegelijk de andere arm en het andere been. Je rug blijft zo plat dat er een glas water op kan staan.", "sp1": "Elleboog recht onder je schouder, van hoofd tot voet één lijn. Zakt je heup, dan stop je.", "cr1": "Op de rand van een traptree: rustig omhoog, één tel vasthouden, langzaam zakken tot onder de tree.", "fs1": "Handen op de parallettes, knieën op je ellebogen. Leun naar voren tot je voeten loskomen. Een kussen voor je neus mag."};
 var TIPBLOCKS=[{"t": "Opwarmen", "l": ["Rol een minuut je polsen en schouders voor je begint. Je gewrichten bedanken je later.", "Doe de eerste ronde van een oefening licht. Dat is je eigen warming-up.", "Even hangen aan de stang of de ringen maakt je schouders los."]}, {"t": "Rust en herstel", "l": ["Spieren groeien in je rust, niet tijdens het trainen. Rust is ook training.", "Zet een rustdag tussen je sessies, bijvoorbeeld A, rust, B, rust, A.", "Slaap meetellen. Echt waar."]}, {"t": "Techniek", "l": ["Netjes gaat voor veel. Zakt je vorm in, dan is het genoeg voor die ronde.", "Adem uit als het zwaar wordt, niet je adem inhouden.", "Neem af en toe een filmpje van jezelf. Je ziet meer dan je voelt."]}, {"t": "Opbouwen", "l": ["Voelt alles makkelijk? Pak een kaart van het volgende niveau.", "Eerst een herhaling erbij, dan een ronde erbij, dan pas een moeilijkere variant.", "Vergelijk jezelf met vorige week, niet met een ander."]}, {"t": "Luister naar je lijf", "l": ["Spierbrand is oké. Pijn in een gewricht is een stopsignaal.", "Heb je een blessure of klachten? Vraag het eerst aan een arts of fysiotherapeut.", "Een slokje water tussen de rondes helpt."]}];
 function cardOf(name){
   var n=String(name).toLowerCase();
