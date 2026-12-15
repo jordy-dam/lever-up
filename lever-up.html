@@ -1362,7 +1362,7 @@ function viewCards(){
   h+='<div class="carousel'+(drawn?' picked':'')+'" id="carousel" role="region" aria-roledescription="carrousel" tabindex="0" aria-label="Kaarten van niveau '+drawLevel+'">'+cards.map(function(c){
     var dots="";for(var i=1;i<=3;i++)dots+='<i'+(i<=c.l?' class="on"':'')+'></i>';
     return '<div class="kc'+(drawn&&c.id===drawn.id?" on":"")+'" data-id="'+c.id+'"><div class="kc-top"><span>'+SUITS[c.s]+'</span><span class="dots" role="img" aria-label="Niveau '+c.l+' van 3">'+dots+'</span></div>'+
-      '<div class="kc-pic"><img src="assets/cards/'+c.id+'.webp" alt="" loading="lazy" onerror="this.remove()"></div>'+
+      '<div class="kc-pic"><img src="assets/cards/'+c.id+'.webp" alt="" loading="lazy" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=\'assets/exercises/'+c.n.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+'-start.webp\';}else{this.remove();}"></div>'+
       '<div class="kc-name">'+esc(c.n)+'</div><div class="kc-amt">'+esc(c.a)+'</div></div>';
   }).join("")+'</div>';
   if(drawn)h+='<div class="row"><button class="btn" style="flex:1" data-act="done">Gedaan!</button><button class="btn ghost" data-act="draw">Andere</button></div>';
