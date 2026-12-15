@@ -414,6 +414,13 @@ h1,h2,h3,.btn,.chip,.clock,.kc-name,.big,.sess b,.facts dd,.nr,.kc-amt,.ex-head 
   .goalhead.plain{display:flex;justify-content:space-between;align-items:center;cursor:default}
   .goalhead .gh1{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
   .goalhead.plain .gh1{margin:0}
+.goalhead .ghp{display:flex;flex-direction:column;min-width:0;gap:2px}
+.goalhead .ghp small{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.goalhead .ghp b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.goalhead.plain{gap:12px}
+.goalchip{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 16px;border-radius:99px;background:#26396a;border:1px solid rgba(255,255,255,.2);color:var(--ink);font-weight:700;font-size:15px}
+.goalchip svg{color:var(--lime)}
+.goalchip:active{background:var(--lime);color:#0e1830}.goalchip:active svg{color:#0e1830}
   .goalhead b{font-size:22px;font-weight:700}
   .goalhead .gh1 span{color:var(--muted);font-size:15px;font-weight:600}
   .gbar{display:block;height:6px;border-radius:3px;background:var(--tint);overflow:hidden}
@@ -1179,7 +1186,7 @@ function viewToday(){
   if(detail!==null&&plan[detail])return viewDetail(plan[detail],type);
   var rs=remainingSets(plan,d),started=rs.done>0,pos=runPos(),nm=(S.profile&&S.profile.name)||"";
   var gp=pathById(S.goal),gs=gp?cardById(stepsOf(gp)[curStep(gp)]):null,gmast=gp?stepsOf(gp).filter(function(id){return skills()[id]==="beheerst";}).length:0;
-  var h=gp?'<button class="goalhead" data-act="tree"><span class="gh1"><b>'+esc(S.program===gp.n?gp.n:progName())+'</b><span>'+(S.program===gp.n?'':gp.n+': ')+(pathDone(gp)?'bereikt':'stap '+(curStep(gp)+1)+' van '+stepsOf(gp).length)+'</span></span><span class="gbar" aria-hidden="true"><i style="width:'+Math.round(gmast/stepsOf(gp).length*100)+'%"></i></span></button>':'<div class="goalhead plain"><span class="gh1"><b>'+esc(progName())+'</b></span><button class="linkbtn" data-act="tree" style="margin:0">Kies een doel</button></div>';
+  var h=gp?'<button class="goalhead" data-act="tree"><span class="gh1"><b>'+esc(S.program===gp.n?gp.n:progName())+'</b><span>'+(S.program===gp.n?'':gp.n+': ')+(pathDone(gp)?'bereikt':'stap '+(curStep(gp)+1)+' van '+stepsOf(gp).length)+'</span></span><span class="gbar" aria-hidden="true"><i style="width:'+Math.round(gmast/stepsOf(gp).length*100)+'%"></i></span></button>':'<div class="goalhead plain"><span class="ghp"><small>Programma</small><b>'+esc(progName())+'</b></span><button class="goalchip" data-act="tree"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>Kies een doel</button></div>';
   h+=weekStrip();
   if(!plan.length){
     h+='<div class="panel"><p>Nog geen oefeningen in deze sessie.</p><button class="btn full" data-act="edit" style="margin-top:12px">Programma aanpassen</button></div>';
