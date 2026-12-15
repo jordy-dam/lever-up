@@ -1034,6 +1034,8 @@ function goalList(act){
 }
 function viewOnboard(){
   var name=(S.profile&&S.profile.name)||"",h='<div class="onb">',p=pathById(S.goal);
+  /* terug naar de vorige vraag: een verkeerd antwoord is zo hersteld */
+  if(obStep!==1)h+='<div style="text-align:left;margin:-8px 0 4px"><button class="backbtn" data-act="obback"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Terug</button></div>';
   if(obStep===1)h+='<div class="face lav" style="width:132px;height:132px;margin:0 auto"><img src="assets/lev/avatar.webp" alt=""></div><h1>Hoi, ik ben Lev</h1><p class="muted">Ik ben je persoonlijke coach. Samen werken we naar iets dat je echt wilt kunnen, zoals een front lever, handstand of L-sit.</p>'+
     '<ol class="how" style="text-align:left"><li><b>1</b><span>Jij kiest een doel. Ik toon je het pad, stap voor stap.</span></li><li><b>2</b><span>Elke stap heeft een eigen set oefeningen. Ik leid je erdoorheen, met rondes, rust en klok.</span></li><li><b>3</b><span>Haal je een stap? Dan opent de volgende en stijg je in rang.</span></li></ol>'+
     '<button class="btn full" data-act="obnext">Zullen we beginnen?</button><p class="muted" style="font-size:13px">Je gegevens blijven op dit toestel. Geen account nodig.</p>';
@@ -1594,6 +1596,7 @@ document.getElementById("app").addEventListener("click",function(ev){
   if(act==="rnext"){endRest(false);return;}
   if(act==="rundo"){if(runLast&&S.draft&&S.draft.done[runLast.i]){S.draft.done[runLast.i][runLast.k]=false;save();}stopRunTimers();runPhase="work";runLast=null;render();window.scrollTo(0,0);autoStartTimed();return;}
   if(act==="obnext"){var p4=pathById(S.goal);if(obStep===4&&p4){applyPath(p4);}obStep++;render();window.scrollTo(0,0);return;}
+  if(act==="obback"){obStep=(obStep==="prog"||obStep===4)?3:Math.max(1,obStep-1);render();window.scrollTo(0,0);return;}
   if(act==="obname"){var nv=document.getElementById("obname").value.trim().slice(0,20);S.profile=S.profile||{};S.profile.name=nv;save();obStep=3;render();window.scrollTo(0,0);return;}
   if(act==="obgoal"){if(v==="sterker"){S.goal=null;obStep="prog";}else{S.goal=v;obStep=4;}save();render();window.scrollTo(0,0);return;}
   if(act==="obcheck"){var cid=b.getAttribute("data-id");if(skills()[cid]==="beheerst")delete skills()[cid];else skills()[cid]="beheerst";save();render();return;}
