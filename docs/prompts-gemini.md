@@ -172,6 +172,18 @@ Stijl: precies de tekenstijl van de referentie: semi-realistische illustratie me
 Toon de oefening technisch precies zoals hieronder beschreven, zonder eigen interpretatie.
 ```
 
+### Rustbeelden in de nieuwe stijl (3)
+
+Het rustscherm toont nu nog de oude cartoon-Lev (`assets/lev/pose-tired|water|stretch.webp`, oktober). Maak ze opnieuw in de stijl van de paren. Eén **vierkante** afbeelding per houding (1:1), met dezelfde twee referenties (blad Parallette push-ups en karakterblad), in een nieuw gesprek. Plak het **rustblok** en daarna de regel van de houding. Sla op als `assets/_raw/rest-<naam>.png` en geef ze aan mij; ik zet ze om naar `assets/lev/pose-<naam>.webp`.
+
+```
+Gebruik de bijgevoegde afbeelding als exacte referentie voor stijl, personage, achtergrond en licht. Maak één vierkante afbeelding (1:1) van Lev tijdens de rust tussen twee oefeningen. Lev: precies de man uit de referentie, met hetzelfde gezicht (hoekige kaak, rechte neus, smalle ogen), dezelfde gespierde bouw en verhoudingen. Korte donkere haren, donkerblauwe pet met een lime-groen ringetje als logo, helderblauw sportshirt, donkere short, grijze sokken, donkere sportschoenen. Stijl: semi-realistische illustratie met zachte schaduwen en dunne, donkere contouren, geen stripstijl. Effen lichtgrijze achtergrond, zachte schaduw op de vloer. Lev staat in het midden, volledig in beeld van pet tot schoenen, met ruime marge rondom. Geen tekst, geen logo's, geen extra personen.
+```
+
+- `tired`: Lev staat licht voorovergebogen met zijn handen op zijn knieën, hijgt even uit, een paar zweetdruppels, tevreden blik.
+- `water`: Lev staat rechtop en drinkt uit een zwarte sportbidon, andere hand ontspannen langs zijn zij.
+- `stretch`: Lev staat rechtop en rekt zijn schouder: één arm gestrekt voor zijn borst, met de andere arm tegen zich aan getrokken.
+
 ### Ronde 1: wat in je programma's staat (14)
 
 Dit zijn de oefeningen van Thuis, fase 1 en 2 die nog geen beeld hebben.
