@@ -188,6 +188,7 @@ input[aria-invalid="true"]{border-color:#ff8a7a}
 h1,h2,h3,.btn,.chip,.clock,.kc-name,.big,.sess b,.facts dd,.nr,.kc-amt,.ex-head h3{font-weight:var(--dw)}
 .pgms{display:grid;gap:8px}
 .pgm{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:56px;padding:10px 14px;border-radius:var(--rs);background:var(--card);border:var(--ew) solid var(--edge);text-align:left}
+.pgm:disabled{opacity:.6;cursor:default;box-shadow:none}
 .pgm b{font-family:var(--display);font-size:16px}
 .pgm span{font-size:14px;color:var(--muted)}
 .pgm[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
@@ -577,7 +578,7 @@ if(DEMO){
   S.sessions=[35,31,28,24,21,17,14,10,7,3,1,0].map(function(n,i){return {date:dd(n),type:i%2?"B":"A",sets:9};});
   S.cards={p1a:2,p2b:1,t1a:1,c1b:3,l1a:1,p3a:1,t2a:1,l2b:1};
   S.skills={p1a:"beheerst",p1b:"beheerst",t1a:"beheerst",t1b:"beheerst",c1a:"beheerst",c1b:"beheerst",l1a:"bezig",p2a:"bezig"};
-  S.goal="fl";S.skills.c2a="beheerst";S.sessions.slice(-3).forEach(function(x,i){x.ex=i%2?[{n:"Split squats",d:3,s:3},{n:"Tuck L-sit op parallettes",d:3,s:3},{n:"Dead bug",d:2,s:3}]:[{n:"Parallette push-ups",d:3,s:3},{n:"Pike push-ups",d:3,s:3},{n:"Hollow hold",d:3,s:3}];});S.cardLog=[dd(0)];
+  S.goal="fl";S.settings.bar=true;S.settings.rings=true;S.skills.c2a="beheerst";S.sessions.slice(-3).forEach(function(x,i){x.ex=i%2?[{n:"Split squats",d:3,s:3},{n:"Tuck L-sit op parallettes",d:3,s:3},{n:"Dead bug",d:2,s:3}]:[{n:"Parallette push-ups",d:3,s:3},{n:"Pike push-ups",d:3,s:3},{n:"Hollow hold",d:3,s:3}];});S.cardLog=[dd(0)];
   S.meals=[[1,"08:10","Havermout met blauwe bessen en een schep kwark"],[1,"12:40","2 volkoren boterhammen met kip, appel"],[1,"18:30","Rijst met roerbak groente en zalm"],[0,"07:55","Havermout met blauwe bessen en een schep kwark"],[0,"10:30","Koffie, handje noten"],[0,"12:45","Salade met ei en feta, 1 boterham"]].map(function(m,i){return {id:"d"+i,at:dd(m[0])+"T"+m[1],t:m[2]};});
 }
 
@@ -613,7 +614,7 @@ function piFetch(method,body,keep){return fetch(piUrl()+"/api/state",{method:met
 function piAdopt(remote){
   if(!remote||!remote.plan||(remote.updatedAt||0)<=(S.updatedAt||0))return false;
   try{if(piHas(S))localStorage.setItem(KEY+"-voor-sync",JSON.stringify(S));}catch(e){}
-  S=remote;try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}piSynced();render();return true;
+  S=remote;try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}piSynced();fixGear();render();return true;
 }
 function piKeep(rt){if((S.updatedAt||0)<rt)S.updatedAt=rt;save();piPush(0);}
 /* eerste verbinding van dit toestel terwijl hier én op de Pi data staat: nooit stil overschrijven, vragen */
@@ -731,23 +732,38 @@ function amountLabel(e){
 function repLabel(e){return esc(e.reps)+(e.per?" per "+e.per:"");}
 function cardById(id){return ALL.filter(function(c){return c.id===id;})[0];}
 function pathById(id){return PATHS.filter(function(p){return p.id===id;})[0]||null;}
-function curStep(p){for(var i=0;i<p.steps.length;i++)if(skills()[p.steps[i]]!=="beheerst")return i;return p.steps.length-1;}
-function pathDone(p){return p.steps.every(function(id){return skills()[id]==="beheerst";});}
+/* uitrusting (DECISIONS.md 2026-12-15): parallettes, vloer, muur en bank heeft iedereen; "r" vraagt ringen, "br" een stang of ringen */
+var NEED={t1a:"r",t2a:"r",t3b:"r",p3b:"r",t1b:"br",t2b:"br",t3a:"br",c2b:"br",fl1:"br",fl2:"br",fl3:"br",fl4:"br",fl5:"br"};
+/* vervangers: een stap van een pad krijgt een gelijkwaardige stap, een ondersteunende oefening de eerste vrije uit het rijtje */
+var STEP_SUB={c2b:"c3b",p3b:"p3a"};
+var SUBS={c2b:["c3b","c2a","c1b"],p3b:["p3a","p2a"]},PULL_SUBS=["l1b","c1a","c2a","c1b","c3b"];
+function hasGear(id){var n=NEED[id],c=cfg();return !n||(n==="r"?!!c.rings:!!(c.bar||c.rings));}
+function subFor(id,taken){var ch=SUBS[id]||PULL_SUBS;for(var i=0;i<ch.length;i++)if(hasGear(ch[i])&&taken.indexOf(ch[i])<0)return ch[i];return null;}
+function stepsOf(p){var out=[];p.steps.forEach(function(id){if(hasGear(id))out.push(id);else{var x=STEP_SUB[id];if(x&&out.indexOf(x)<0&&p.steps.indexOf(x)<0)out.push(x);}});return out;}
+function pathOk(p){return p.steps.every(function(id){return hasGear(id)||STEP_SUB[id];});}
+/* plan van je doel met een oefening waarvoor je de uitrusting niet hebt: opnieuw opbouwen (niet tijdens een lopende sessie) */
+function fixGear(){
+  var gp=pathById(S.goal);if(DEMO||!gp||S.program!==gp.n||(S.draft&&Object.keys(S.draft.done).length))return false;
+  var bad=["A","B"].some(function(t){return (S.plan[t]||[]).some(function(e){var c=ALL.filter(function(x){return x.n===e.n;})[0];return c&&!hasGear(c.id);});});
+  if(bad)applyPath(gp);return bad;
+}
+function curStep(p){for(var i=0;i<stepsOf(p).length;i++)if(skills()[stepsOf(p)[i]]!=="beheerst")return i;return stepsOf(p).length-1;}
+function pathDone(p){return stepsOf(p).every(function(id){return skills()[id]==="beheerst";});}
 function pathPlan(p){
-  var c=p.steps[curStep(p)];
-  function mk(l){return [c].concat(l.filter(function(x){return x!==c;})).map(function(id){return entryFrom(cardById(id));});}
+  var c=stepsOf(p)[curStep(p)];
+  function mk(l){var out=[c];l.forEach(function(x){if(x===c)return;var y=hasGear(x)?x:subFor(x,out.concat(l));if(y&&out.indexOf(y)<0)out.push(y);});return out.map(function(id){return entryFrom(cardById(id));});}
   return {A:mk(p.A),B:mk(p.B)};
 }
 /* verandert een vaardigheid de huidige stap van je doel, dan schuiven je sessies mee (tenzij er een sessie loopt) en geeft dit een bericht terug */
 function goalShift(id,fn){
-  var p=pathById(S.goal),had=!!p&&p.steps.indexOf(id)>=0,c0=had?curStep(p):0,d0=had&&pathDone(p);
+  var p=pathById(S.goal),had=!!p&&stepsOf(p).indexOf(id)>=0,c0=had?curStep(p):0,d0=had&&pathDone(p);
   fn();
   if(!had)return null;
   var c1=curStep(p),d1=pathDone(p);
   if(c1===c0&&d1===d0)return null;
   if(S.draft&&Object.keys(S.draft.done).length)save();else applyPath(p);
   if(d1&&!d0)return "Doel bereikt: "+p.n+"! Dat is echt een prestatie.";
-  return c1>c0?"Stap gehaald! Nu: "+cardById(p.steps[c1]).n:null;
+  return c1>c0?"Stap gehaald! Nu: "+cardById(stepsOf(p)[c1]).n:null;
 }
 function applyPath(p){S.plan=pathPlan(p);S.program=p.n;S.goal=p.id;S.draft=null;save();}
 /* ================= confetti ================= */
@@ -995,7 +1011,7 @@ function viewRun(){
   return h;
 }
 function goalList(act){
-  return '<div class="pgms" style="text-align:left">'+PATHS.map(function(p){return '<button class="pgm" data-act="'+act+'" data-v="'+p.id+'"><b>'+p.n+'</b><span>'+p.d+' &middot; '+p.steps.length+' stappen</span></button>';}).join("")+
+  return '<div class="pgms" style="text-align:left">'+PATHS.map(function(p){var ok=pathOk(p);return '<button class="pgm" data-act="'+act+'" data-v="'+p.id+'"'+(ok?'':' disabled')+'><b>'+p.n+'</b><span>'+(ok?p.d+' &middot; '+stepsOf(p).length+' stappen':'Vraagt een optrekstang of ringen. Zet die aan bij Profiel, Instellingen.')+'</span></button>';}).join("")+
     '<button class="pgm" data-act="'+act+'" data-v="sterker"><b>Gewoon sterker worden</b><span>Geen doel, een vast programma op jouw niveau</span></button></div>';
 }
 function viewOnboard(){
@@ -1006,9 +1022,9 @@ function viewOnboard(){
   else if(obStep===2)h+='<h1>Eerst even kennismaken</h1><div style="text-align:left"><label for="obname">Hoe heet je?</label><input id="obname" type="text" maxlength="20" autocomplete="given-name" placeholder="Je naam" value="'+esc(name)+'"></div>'+
     '<div style="text-align:left"><label>Kies je avatar</label>'+avatarPicker("obav",avatarId())+'</div><button class="btn full" data-act="obname">Verder</button>';
   else if(obStep===3)h+='<h1>Wat wil je kunnen'+(name?', '+esc(name):'')+'?</h1><p class="muted">Kies je doel. Je kunt het later altijd wisselen.</p>'+goalList("obgoal");
-  else if(obStep===4&&p)h+='<h1>Wat kun je al?</h1><p class="muted">Vink aan wat je netjes beheerst. Ik begin bij de eerste stap die je nog niet kunt.</p><div class="pgms" style="text-align:left">'+p.steps.map(function(id){var c=cardById(id);return '<button class="pgm" data-act="obcheck" data-id="'+id+'" aria-pressed="'+(skills()[id]==="beheerst")+'"><b>'+esc(c.n)+'</b><span>'+goalText(c)+'</span></button>';}).join("")+'</div><button class="btn full" data-act="obnext">Verder</button>';
+  else if(obStep===4&&p)h+='<h1>Wat kun je al?</h1><p class="muted">Vink aan wat je netjes beheerst. Ik begin bij de eerste stap die je nog niet kunt.</p><div class="pgms" style="text-align:left">'+stepsOf(p).map(function(id){var c=cardById(id);return '<button class="pgm" data-act="obcheck" data-id="'+id+'" aria-pressed="'+(skills()[id]==="beheerst")+'"><b>'+esc(c.n)+'</b><span>'+goalText(c)+'</span></button>';}).join("")+'</div><button class="btn full" data-act="obnext">Verder</button>';
   else if(obStep===5&&p){
-    var st=p.steps[curStep(p)],sc=cardById(st);
+    var st=stepsOf(p)[curStep(p)],sc=cardById(st);
     h+='<h1>Dit is jouw plan</h1>'+levBubble('Je begint bij '+sc.n+'. '+(CUES[st]||''))+'<p class="muted" style="margin-top:14px">Sessie A en B wisselen elkaar af, elk met je doelstap bovenaan.</p><div class="panel xlist" style="text-align:left">'+S.plan.A.map(function(e,i){return '<div class="xrow"><span class="xn">'+(i+1)+'</span><span class="xt">'+esc(e.n)+'</span><span class="xa">'+shortAmount(e)+'</span></div>';}).join("")+'</div><button class="btn full" data-act="obdone">Naar mijn sessie</button>';
   }
   else h+='<h1>Kies je programma</h1><p class="muted">Je past het later altijd aan.</p><div class="pgms" style="text-align:left">'+PROGRAMS.map(function(g,i){return '<button class="pgm" data-act="obprog" data-v="'+i+'"><b>'+g.n+'</b><span>'+g.d+'</span></button>';}).join("")+'</div><div class="row2"><button class="btn2" data-act="obown">Ik stel zelf mijn programma samen</button></div>';
@@ -1019,9 +1035,9 @@ function viewOnboard(){
 function viewTree(){
   var back='<button class="backbtn" data-act="treeclose"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Terug</button>',p=pathById(S.goal);
   if(!p||treeChoose)return back+'<h2 style="margin:0 2px 4px">Wat wil je kunnen?</h2><p class="muted" style="margin:0 2px 16px">Kies een doel. Ik zet de stappen en je sessies klaar.</p>'+goalList("goalpick");
-  var ci=curStep(p),done=pathDone(p),n=p.steps.filter(function(id){return skills()[id]==="beheerst";}).length;
-  var h=back+'<h2 style="margin:0 2px 4px">'+p.n+'</h2><p class="muted" style="margin:0 2px 16px">'+(done?'Doel bereikt! Dat is echt een prestatie.':n+' van '+p.steps.length+' stappen beheerst. Je traint nu stap '+(ci+1)+'.')+'</p><ol class="tree">';
-  p.steps.forEach(function(id,i){
+  var ci=curStep(p),done=pathDone(p),n=stepsOf(p).filter(function(id){return skills()[id]==="beheerst";}).length;
+  var h=back+'<h2 style="margin:0 2px 4px">'+p.n+'</h2><p class="muted" style="margin:0 2px 16px">'+(done?'Doel bereikt! Dat is echt een prestatie.':n+' van '+stepsOf(p).length+' stappen beheerst. Je traint nu stap '+(ci+1)+'.')+'</p><ol class="tree">';
+  stepsOf(p).forEach(function(id,i){
     var c=cardById(id),st=skills()[id]==="beheerst"?"done":(i===ci&&!done?"now":(i>ci?"lock":"now"));
     h+='<li class="tnode '+st+'"><span class="tn">'+(st==="done"?'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>':(i+1))+'</span><div class="tb"><b>'+esc(c.n)+'</b><span>'+goalText(c)+(i===ci&&!done?' &middot; nu aan de beurt':'')+'</span>';
     if(i===ci&&!done&&CUES[id])h+='<p class="tcue">'+esc(CUES[id])+'</p>';
@@ -1090,8 +1106,8 @@ function viewToday(){
   var d=S.draft,type=d?d.type:nextType(),plan=S.plan[type]||[];
   if(detail!==null&&plan[detail])return viewDetail(plan[detail],type);
   var rs=remainingSets(plan,d),started=rs.done>0,pos=runPos(),nm=(S.profile&&S.profile.name)||"";
-  var gp=pathById(S.goal),gs=gp?cardById(gp.steps[curStep(gp)]):null,gmast=gp?gp.steps.filter(function(id){return skills()[id]==="beheerst";}).length:0;
-  var h=gp?'<button class="goalhead" data-act="tree"><span class="gh1"><b>'+gp.n+'</b><span>'+(pathDone(gp)?'bereikt':'stap '+(curStep(gp)+1)+' van '+gp.steps.length)+'</span></span><span class="gbar" aria-hidden="true"><i style="width:'+Math.round(gmast/gp.steps.length*100)+'%"></i></span></button>':'<div class="goalhead plain"><span class="gh1"><b>'+esc(progName())+'</b></span><button class="linkbtn" data-act="tree" style="margin:0">Kies een doel</button></div>';
+  var gp=pathById(S.goal),gs=gp?cardById(stepsOf(gp)[curStep(gp)]):null,gmast=gp?stepsOf(gp).filter(function(id){return skills()[id]==="beheerst";}).length:0;
+  var h=gp?'<button class="goalhead" data-act="tree"><span class="gh1"><b>'+gp.n+'</b><span>'+(pathDone(gp)?'bereikt':'stap '+(curStep(gp)+1)+' van '+stepsOf(gp).length)+'</span></span><span class="gbar" aria-hidden="true"><i style="width:'+Math.round(gmast/stepsOf(gp).length*100)+'%"></i></span></button>':'<div class="goalhead plain"><span class="gh1"><b>'+esc(progName())+'</b></span><button class="linkbtn" data-act="tree" style="margin:0">Kies een doel</button></div>';
   h+=weekStrip();
   if(!plan.length){
     h+='<div class="panel"><p>Nog geen oefeningen in deze sessie.</p><button class="btn full" data-act="edit" style="margin-top:12px">Programma aanpassen</button></div>';
@@ -1211,12 +1227,12 @@ function historyPanel(){
 function padPanel(){
   var p=pathById(S.goal);
   if(!p)return '<button class="panel padp" data-act="tree"><div class="k">Jouw pad</div><b>Kies je doel</b><span>Dan zie je hier je stappen, een voor een.</span></button>';
-  var ci=curStep(p),done=pathDone(p),left=p.steps.filter(function(id){return skills()[id]!=="beheerst";}).length,ch="";
-  p.steps.forEach(function(id,i){
+  var ci=curStep(p),done=pathDone(p),left=stepsOf(p).filter(function(id){return skills()[id]!=="beheerst";}).length,ch="";
+  stepsOf(p).forEach(function(id,i){
     var m=skills()[id]==="beheerst";
     ch+=(i?'<u class="'+(m?'on':'')+'"></u>':'')+'<i class="'+(m?'done':(i===ci&&!done?'now':''))+'"></i>';
   });
-  return '<button class="panel padp" data-act="tree"><div class="k">Jouw pad</div><div class="chain" role="img" aria-label="'+(p.steps.length-left)+' van '+p.steps.length+' stappen beheerst">'+ch+'</div><b>'+(done?'Doel bereikt: '+p.n:'Nog '+left+(left===1?' stap':' stappen')+' tot '+p.n)+'</b><span>'+(done?'Tijd voor een nieuw doel.':'Nu: '+esc(cardById(p.steps[ci]).n))+'</span></button>';
+  return '<button class="panel padp" data-act="tree"><div class="k">Jouw pad</div><div class="chain" role="img" aria-label="'+(stepsOf(p).length-left)+' van '+stepsOf(p).length+' stappen beheerst">'+ch+'</div><b>'+(done?'Doel bereikt: '+p.n:'Nog '+left+(left===1?' stap':' stappen')+' tot '+p.n)+'</b><span>'+(done?'Tijd voor een nieuw doel.':'Nu: '+esc(cardById(stepsOf(p)[ci]).n))+'</span></button>';
 }
 /* weekkaart: rondes per spiergroep sinds maandag (secundair telt 0,4), vaste schaal zodat een lichte week er licht uitziet */
 var MSTEPS=[3,6,10,15];
@@ -1327,7 +1343,7 @@ function viewBuilder(){
 
 var SUITKEY={push:"p",pull:"t",core:"c",legs:"l"};
 function viewCards(){
-  var cards=DECK.filter(function(c){return c.l===drawLevel;});
+  var cards=DECK.filter(function(c){return c.l===drawLevel&&hasGear(c.id);});
   var h="";
   if(wrap)h+='<div class="panel wrap"><div class="k">Sessie '+wrap.type+' klaar</div><h2 style="margin:2px 0 4px">'+nRondes(wrap.sets)+' gedaan</h2><p>Week: '+Math.min(wrap.wk,goalSessions())+' van '+goalSessions()+' sessies. Trek je extra kaart.</p>'+(wrap.line?'<div style="margin-top:14px">'+levBubble(wrap.line)+'</div>':'')+(wrap.sugg?'<div style="margin-top:14px">'+levBubble(wrap.sugg.n+' gaat lekker. Beheers je hem nu?')+'<div class="row" style="margin-top:12px"><button class="btn" style="flex:1" data-act="skillyes">Ja, beheerst</button><button class="btn ghost" data-act="skillno">Nog niet</button></div></div>':'')+'</div>';
   if(!wrap)h+='<p class="muted" style="margin:0 2px 14px">Even iets extra doen? Trek een kaart, doe de oefening en hij telt mee als extra training, ook op een rustdag.</p>';
@@ -1453,7 +1469,10 @@ function viewProfile(){
     setRow("Weekdoel",stepper("goal","Weekdoel",goalSessions()),"sessies per week")+
     '<div class="setcol"><b>Trainingsdagen</b><div class="dayrow" role="group" aria-label="Trainingsdagen">'+[1,2,3,4,5,6,0].map(function(n){return '<button data-act="cfgday" data-v="'+n+'" aria-pressed="'+(trainDays().indexOf(n)>-1)+'">'+DAYN[n]+'</button>';}).join("")+'</div></div>'+
     setRow("Geluid",toggle("sound",cfg().sound!==false,"Geluid"))+
-    setRow("Trillen",toggle("haptics",cfg().haptics!==false,"Trillen")));
+    setRow("Trillen",toggle("haptics",cfg().haptics!==false,"Trillen"))+
+    '<div class="setcol" style="margin-top:4px"><b>Uitrusting</b><small class="muted" style="display:block;margin-top:2px">Parallettes, vloer, muur en bank heb je altijd. Oefeningen die meer vragen, kiest de app alleen als je het hier aanzet.</small></div>'+
+    setRow("Optrekstang",toggle("bar",!!cfg().bar,"Optrekstang"))+
+    setRow("Ringen",toggle("rings",!!cfg().rings,"Ringen")));
   var pu=piUrl(),pst=!pu?"Niet ingesteld":piStat.s==="ok"?"Verbonden, laatst om "+pad(new Date(piStat.at).getHours())+":"+pad(new Date(piStat.at).getMinutes()):piStat.s==="off"?"Pi niet bereikbaar. Alles staat wel op dit toestel.":"Bezig met verbinden...";
   h+=fold("data","Gegevens",pu&&piStat.s==="ok"?"Pi verbonden":"back-up en wissen",
     '<p class="muted" style="font-size:14px;margin-bottom:12px">'+(pu?'Alles staat op dit toestel, met een kopie op je Pi.':'Alles staat alleen op dit toestel. Sla regelmatig een back-up op, vooral voor je een telefoon wisselt.')+'</p>'+
@@ -1509,6 +1528,7 @@ document.getElementById("app").addEventListener("click",function(ev){
     save();render();return;}
   if(act==="cfg"){var ck=b.getAttribute("data-k"),c2=cfg(),nv2=v;
     if(ck==="rest"||ck==="goal")c2[ck]=+nv2;else c2[ck]=(nv2==="on");
+    if(ck==="bar"||ck==="rings"){var gp2=pathById(S.goal);if(gp2&&S.program===gp2.n&&!(S.draft&&Object.keys(S.draft.done).length)){applyPath(gp2);toast("Je sessies zijn aangepast aan je uitrusting");}}
     save();render();return;}
   if(act==="export"){
     var txt=JSON.stringify(S,null,2),fname="lever-up-backup-"+today()+".json",file=null;
@@ -1574,7 +1594,7 @@ document.getElementById("app").addEventListener("click",function(ev){
   }
   if(act==="level"){drawLevel=+v;drawn=null;render();return;}
   if(act==="draw"){
-    var pool=DECK.filter(function(c){return c.l===drawLevel&&(!drawn||c.id!==drawn.id);});
+    var pool=DECK.filter(function(c){return c.l===drawLevel&&hasGear(c.id)&&(!drawn||c.id!==drawn.id);});
     drawn=pool[Math.floor(Math.random()*pool.length)];
     var cur=document.querySelector(".kc");
     if(!cur){render();return;}
@@ -1684,6 +1704,7 @@ document.getElementById("app").addEventListener("submit",function(ev){
   draw();document.body.appendChild(p);document.body.appendChild(b);
 })();
 
+fixGear();
 render();
 setTimeout(initDb,0);
 setTimeout(function(){piPull().then(function(){if(piUrl())render();});},0);
