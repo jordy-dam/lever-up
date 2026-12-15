@@ -271,6 +271,14 @@ h1,h2,h3,.btn,.chip,.clock,.kc-name,.big,.sess b,.facts dd,.nr,.kc-amt,.ex-head 
 .restq{color:var(--muted);font-style:italic;max-width:300px;margin:0}
 .onb{display:flex;flex-direction:column;gap:16px;min-height:calc(100vh - 28px);justify-content:center;text-align:center;padding:12px 0 24px}
 .onb h1{font-size:28px}
+.obtop{position:fixed;left:50%;transform:translateX(-50%);top:0;padding:calc(10px + env(safe-area-inset-top,0px)) 0 14px;width:min(calc(var(--w) - 28px),calc(100% - 28px));display:flex;align-items:center;gap:14px;z-index:4;background:linear-gradient(var(--bg) 70%,transparent)}
+.obback{width:48px;height:48px;flex:none;border-radius:50%;background:#26396a;border:1px solid rgba(255,255,255,.2);color:var(--ink);display:grid;place-items:center;transition:transform .15s,background .15s}
+.obback:active{transform:scale(.92);background:var(--lime);color:#0e1830}
+.obsteps{flex:1;display:flex;gap:6px}
+.obsteps i{flex:1;height:6px;border-radius:99px;background:rgba(255,255,255,.14)}
+.obsteps i.on{background:var(--lime)}
+.onb.hasback{padding-top:72px}
+@media (prefers-reduced-motion:reduce){.obback{transition:none}}
 .onb .how{list-style:none;margin:8px 0 20px;padding:0;text-align:left}
 .onb .how li{position:relative;display:flex;gap:16px;align-items:flex-start;padding:0 0 26px;min-height:28px;line-height:1.45}
 .onb .how li:last-child{padding-bottom:0}
@@ -1034,8 +1042,8 @@ function goalList(act){
 }
 function viewOnboard(){
   var name=(S.profile&&S.profile.name)||"",h='<div class="onb">',p=pathById(S.goal);
-  /* terug naar de vorige vraag: een verkeerd antwoord is zo hersteld */
-  if(obStep!==1)h+='<div style="text-align:left;margin:-8px 0 4px"><button class="backbtn" data-act="obback"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Terug</button></div>';
+  /* terug naar de vorige vraag, met de voortgang ernaast: een verkeerd antwoord is zo hersteld */
+  if(obStep!==1){var on=obStep==="prog"?4:obStep;h='<div class="onb hasback"><div class="obtop"><button class="obback" data-act="obback" aria-label="Terug naar de vorige vraag"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="obsteps" role="img" aria-label="Vraag '+(on-1)+' van 4">'+[2,3,4,5].map(function(n){return '<i'+(n<=on?' class="on"':'')+'></i>';}).join('')+'</div></div>';}
   if(obStep===1)h+='<div class="face lav" style="width:132px;height:132px;margin:0 auto"><img src="assets/lev/avatar.webp" alt=""></div><h1>Hoi, ik ben Lev</h1><p class="muted">Ik ben je persoonlijke coach. Samen werken we naar iets dat je echt wilt kunnen, zoals een front lever, handstand of L-sit.</p>'+
     '<ol class="how" style="text-align:left"><li><b>1</b><span>Jij kiest een doel. Ik toon je het pad, stap voor stap.</span></li><li><b>2</b><span>Elke stap heeft een eigen set oefeningen. Ik leid je erdoorheen, met rondes, rust en klok.</span></li><li><b>3</b><span>Haal je een stap? Dan opent de volgende en stijg je in rang.</span></li></ol>'+
     '<button class="btn full" data-act="obnext">Zullen we beginnen?</button><p class="muted" style="font-size:13px">Je gegevens blijven op dit toestel. Geen account nodig.</p>';
