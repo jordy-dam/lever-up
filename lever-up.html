@@ -12,10 +12,10 @@
 <meta name="apple-mobile-web-app-title" content="Lever-up">
 <link rel="icon" type="image/png" href="assets/icons/icon-192.png">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="assets/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* Figtree staat in de app zelf (assets/fonts, OFL): geen aanroep naar buiten en offline altijd hetzelfde letterbeeld */
+@font-face{font-family:"Figtree";font-style:normal;font-weight:400 700;font-display:swap;src:url(assets/fonts/figtree-latin.woff2) format("woff2")}
 :root{
   --bg:#0e1830; --card:#1b2a4d; --well:#12203f; --edge:rgba(255,255,255,.16); --ink:#eef2fb; --muted:#93a1c4; --glass:var(--card); --line:rgba(255,255,255,.12); --tint:rgba(255,255,255,.07); --vt:var(--ink);
   --accent:#c6f432; --accent-ink:#1a2305; --accent-soft:color-mix(in srgb,var(--accent) 14%,transparent); --accent-mid:color-mix(in srgb,var(--accent) 42%,transparent);
@@ -119,11 +119,11 @@ label{display:block;font-weight:600;margin:12px 0 6px}
 /* zwevende tabbalk: een tint lichter dan de kaarten en een zachte schaduw, zodat hij boven de inhoud ligt */
 .bar{background:#26396a;border-color:rgba(255,255,255,.2);border-top:2px solid var(--lime);box-shadow:0 var(--sh) 0 rgba(255,255,255,.2),0 10px 28px rgba(3,8,22,.6)}
 .bar button[aria-current="page"]{background:var(--lime);color:#0e1830}
-.bar button{flex:1;min-height:48px;background:transparent;border-radius:var(--rs);padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:700;font-size:13px;color:var(--muted);transition:background .15s,color .15s}
+.bar button{flex:1;min-height:48px;background:transparent;border-radius:var(--rs);padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:700;font-size:13px;color:color-mix(in srgb,var(--muted) 65%,var(--ink));transition:background .15s,color .15s}
 .bar button svg{width:24px;height:24px}
 
 @media (min-width:640px){#app{background:color-mix(in srgb,var(--bg) 86%,transparent);border-inline:1px solid var(--line);min-height:100vh}}
-.toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(14px + env(safe-area-inset-top,0px));background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:var(--rs);z-index:7;font-weight:600;display:none;align-items:center;gap:12px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(14px + env(safe-area-inset-top,0px));background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:var(--rs);z-index:7;font-weight:600;display:none;align-items:center;gap:12px;width:max-content;max-width:calc(100% - 28px)}
 .toast.show{display:flex}
 .tundo{position:relative;min-height:32px;padding:0 12px;border-radius:8px;background:var(--bg);color:var(--ink);font-weight:700;font-size:14px;flex:none;transition:transform 120ms cubic-bezier(.23,1,.32,1)}
 .tundo::after{content:"";position:absolute;inset:-8px}
@@ -244,7 +244,9 @@ h1,h2,h3,.btn,.chip,.clock,.kc-name,.big,.sess b,.facts dd,.nr,.kc-amt,.ex-head 
 .startcard .k{font-size:13px;font-weight:700;color:var(--accent)}
 .startcard h2{margin:4px 0 2px}
 .startcard .rbar{margin:14px 0}
-.run{display:flex;flex-direction:column;min-height:calc(100vh - 28px)}
+.run{display:flex;flex-direction:column;min-height:calc(100vh - 28px);min-height:calc(100dvh - 28px)}
+/* tijdens de sessie is er geen tabbalk: geen ruimte eronder, en de hoofdknop blijft onderaan in beeld, ook op een klein scherm */
+#app:has(.run){padding-bottom:0}
 .runtop{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .runtop .ib{width:48px;height:48px}
 .runmeta{flex:1;text-align:center}
@@ -257,7 +259,7 @@ h1,h2,h3,.btn,.chip,.clock,.kc-name,.big,.sess b,.facts dd,.nr,.kc-amt,.ex-head 
 .amount span{color:var(--muted);font-size:17px}
 .nextup{color:var(--muted);font-size:15px;min-height:22px;margin:0}
 .nextup b{color:var(--ink);font-weight:600}
-.runact{margin-top:auto;padding-top:16px;width:100%;display:flex;flex-direction:column;gap:6px}
+.runact{margin-top:auto;padding:20px 0 calc(12px + env(safe-area-inset-bottom,0px));width:100%;display:flex;flex-direction:column;gap:6px;position:sticky;bottom:0;z-index:2;background:linear-gradient(to top,var(--bg) 84%,transparent)}
 .runact .row{gap:10px}
 .runact .btn{min-height:64px;font-size:20px}
 .prev{color:var(--muted);font-size:15px;margin:0}
@@ -412,7 +414,7 @@ h1,h2,h3,.btn,.chip,.clock,.kc-name,.big,.sess b,.facts dd,.nr,.kc-amt,.ex-head 
 
   .goalhead{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:none;border:0;padding:4px 2px 0;margin:0 0 14px;cursor:pointer}
   .goalhead.plain{display:flex;justify-content:space-between;align-items:center;cursor:default}
-  .goalhead .gh1{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+  .goalhead .gh1{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px;margin-bottom:8px}
   .goalhead.plain .gh1{margin:0}
 .goalhead .ghp{display:flex;flex-direction:column;min-width:0;gap:2px}
 .goalhead .ghp small{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
@@ -432,6 +434,12 @@ h1,h2,h3,.btn,.chip,.clock,.kc-name,.big,.sess b,.facts dd,.nr,.kc-amt,.ex-head 
   .wstrip .xtra i{background:var(--accent-mid);color:var(--accent-ink)}
   .wstrip .miss i{background:transparent;border:2px dashed var(--tint)}
   .wcap{margin:0 2px 16px;font-size:14px;color:var(--muted);text-align:center}
+  .weekpanel{padding:16px 16px 14px}
+  .weekpanel .goalhead{margin:0 0 14px;padding:0 0 14px;border-bottom:1px solid var(--line)}
+  .weekpanel .wstrip{margin-bottom:12px}
+  .weekpanel .wcap{margin:0;font-size:13px}
+  .weekpanel .goalhead b{font-size:21px}
+  .weekpanel .goalchip{background:var(--well)}
   .hcue{margin:2px 0 10px;font-size:15px}
   .row2{display:flex;gap:10px;margin-top:12px}
   .btn2{flex:1;min-height:48px;border-radius:var(--rs);border:var(--ew) solid var(--edge);background:#263d6e;color:var(--ink);font:inherit;font-weight:600;font-size:15px;cursor:pointer}
@@ -623,7 +631,8 @@ function save(){
   if(DEMO)return;
   /* altijd later dan de vorige stand, ook als de klok van dit toestel achterloopt */
   S.updatedAt=Math.max(Date.now(),(S.updatedAt||0)+1);
-  try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
+  /* lukt opslaan niet (opslag vol of geblokkeerd), zeg het dan één keer in plaats van stil gegevens te verliezen */
+  try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){if(!save.warned){save.warned=true;toast("Opslaan lukt niet. Maak een back-up bij Profiel, Gegevens.",null,7000);}}
   if(dbRef){
     clearTimeout(saveTimer);
     saveTimer=setTimeout(function(){
@@ -717,10 +726,10 @@ function ymd(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate
 function today(){return ymd(new Date());}
 function weekStart(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x;}
 function parseYmd(s){var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2]);}
-function toast(t,undo){
+function toast(t,undo,ms){
   var el=document.getElementById("toast");el.textContent=t;
   if(undo){var b=document.createElement("button");b.type="button";b.className="tundo";b.textContent="Ongedaan";b.addEventListener("click",function(){clearTimeout(toast._t);el.classList.remove("show");undo();});el.appendChild(b);}
-  el.classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(function(){el.classList.remove("show");},undo?6000:2200);
+  el.classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(function(){el.classList.remove("show");},ms||(undo?6000:2200));
 }
 function nextType(){return !S.sessions.length?"A":(S.sessions[S.sessions.length-1].type==="A"?"B":"A");}
 function weekSessions(){var ws=weekStart(new Date()).getTime();return S.sessions.filter(function(s){return parseYmd(s.date).getTime()>=ws;}).length;}
@@ -1187,7 +1196,8 @@ function viewToday(){
   var rs=remainingSets(plan,d),started=rs.done>0,pos=runPos(),nm=(S.profile&&S.profile.name)||"";
   var gp=pathById(S.goal),gs=gp?cardById(stepsOf(gp)[curStep(gp)]):null,gmast=gp?stepsOf(gp).filter(function(id){return skills()[id]==="beheerst";}).length:0;
   var h=gp?'<button class="goalhead" data-act="tree"><span class="gh1"><b>'+esc(S.program===gp.n?gp.n:progName())+'</b><span>'+(S.program===gp.n?'':gp.n+': ')+(pathDone(gp)?'bereikt':'stap '+(curStep(gp)+1)+' van '+stepsOf(gp).length)+'</span></span><span class="gbar" aria-hidden="true"><i style="width:'+Math.round(gmast/stepsOf(gp).length*100)+'%"></i></span></button>':'<div class="goalhead plain"><span class="ghp"><small>Programma</small><b>'+esc(progName())+'</b></span><button class="goalchip" data-act="tree"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>Kies een doel</button></div>';
-  h+=weekStrip();
+  /* programma of doel en de week in één paneel: de kop hoort bij de week */
+  h='<div class="panel weekpanel">'+h+weekStrip()+'</div>';
   if(!plan.length){
     h+='<div class="panel"><p>Nog geen oefeningen in deze sessie.</p><button class="btn full" data-act="edit" style="margin-top:12px">Programma aanpassen</button></div>';
     return h;
