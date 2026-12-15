@@ -11,7 +11,7 @@ Eén document voor alle beelden. Alles werkt met **contactbladen**: zes beelden 
 | Avatars (6) | header, profiel | klaar | `assets/avatars/a1..a6.webp` |
 | Rangbeelden (Lev + 5 rangen) | Voortgang, Level up | klaar | `assets/ranks/` |
 | **Lev-poses (6)** | rustscherm, afronden | **klaar (2026-10-11)** | `assets/lev/pose-*.webp` |
-| **Oefeningen per soort (24, 4 bladen)** | kaarten, focusscherm, uitgelicht scherm | **volgende** | `assets/cards/<id>.webp` |
+| Oefeningen per soort (24, 4 bladen) | kaarten in Extra | Duwen klaar, rest later | `assets/cards/<id>.webp` |
 | **Begin- en eindstand (17 oefeningen, 2 klaar)** | wisselend plaatje op het uitgelichte scherm en het focusscherm | **volgende (2026-12-15)** | `assets/exercises/<naam>-start\|end.webp` |
 | Badges (4) en app-icoon | Voortgang, telefoon | later | `assets/badges/`, `assets/icons/` |
 
@@ -54,7 +54,7 @@ Onderste rij, van links naar rechts:
 6. Idee: Lev wijst met een vinger omhoog, boven zijn hoofd een kleine lamp, zijn andere hand op zijn heup.
 ```
 
-## Volgende 2: Oefeningen per soort (4 bladen, 24 beelden)
+## Later: oefeningen per soort voor de kaarten (4 bladen; Duwen is klaar)
 
 Eén sleutelbeeld per oefening, in het midden van de beweging. Het dient voor de kaart, het focusscherm en het uitgelichte scherm; de app pakt `assets/cards/<id>.webp` voor alle drie. Gebruik het stijlblok plus het blad voor één soort. Alle vier delen deze opbouw (herhaal die dus in elk blad):
 
@@ -92,7 +92,7 @@ Bovenste rij: 1. Squats: diepe squat, armen naar voren. 2. Glute bridges: liggen
 Onderste rij: 4. Wall sit: rug plat tegen de muur, bovenbenen horizontaal. 5. Pistol squat naar bank: zakkend op één been naar een bank, het andere been gestrekt voor. 6. Jump squats: in de lucht, benen gestrekt, armen omhoog.
 ```
 
-## Volgende 3: Doelstappen (2 bladen, 11 beelden)
+## Later: doelstappen (2 bladen, 11 beelden)
 
 De elf extra stappen voor de paden naar Front lever, L-sit en Handstand (zie `DECISIONS.md`, 2026-10-12). Zelfde opbouw, stijlblok en uitvoeringsregels als hierboven; ze gaan naar `assets/cards/<id>.webp` (fl1 t/m hs4). Het zesde vak van blad 2 laat je leeg (een lege, effen achtergrond).
 
@@ -145,7 +145,7 @@ python3 tools/sheet-cut.py assets/_raw/hang-t3a.png assets/cards t3a --cols 1
 python3 tools/sheet-cut.py assets/_raw/hang-c2b.png assets/cards c2b --cols 1
 ```
 
-## Volgende: begin- en eindstand per oefening (17 beelden-paren)
+## NU: begin- en eindstand per oefening (17 beelden-paren)
 
 Dezelfde stijl als de twee paren die er al zijn en goedgekeurd zijn: **Parallette push-ups** (`assets/_raw/parallette-push-ups-sheet.webp`) en **Pull-ups** (`assets/_raw/pull-ups-sheet.png`). Eén afbeelding per oefening, met twee panelen naast elkaar: links de beginstand, rechts de eindstand. De app wisselt ze af op het uitgelichte scherm en het focusscherm. Gaat dit boven de kaartbeelden in: heeft een oefening een paar, dan toont de app dat; anders het kaartbeeld of "Plaatje volgt".
 
