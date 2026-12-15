@@ -162,7 +162,7 @@ svg text{font-family:var(--body);fill:var(--muted);font-size:10px}
 .rankbox h2{margin:2px 0 6px}
 .rbar{height:8px;border-radius:99px;background:var(--tint);overflow:hidden;margin:8px 0 6px}
 .rbar i{display:block;height:100%;background:var(--accent);border-radius:99px}
-.rsegs{display:flex;gap:6px;margin:6px 0 4px}
+.rsegs{display:flex;gap:6px;margin:8px 0 22px}
 .rsegs span{flex:1;height:8px;border-radius:99px;background:var(--tint);overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)}
 .rsegs span.cur{box-shadow:inset 0 0 0 1.5px var(--accent)}
 .rsegs i{display:block;height:100%;background:var(--accent);border-radius:99px}
@@ -266,6 +266,10 @@ h1,h2,h3,.btn,.chip,.clock,.kc-name,.big,.sess b,.facts dd,.nr,.kc-amt,.ex-head 
 .runact{margin-top:auto;padding:20px 0 calc(12px + env(safe-area-inset-bottom,0px));width:100%;display:flex;flex-direction:column;gap:6px;position:sticky;bottom:0;z-index:2;background:linear-gradient(to top,var(--bg) 84%,transparent)}
 .runact .row{gap:10px}
 .runact .btn{min-height:64px;font-size:20px}
+.runrow{display:flex;gap:10px}
+.runrow>*{min-height:64px}
+.runrow .btn2{flex:1;font-size:17px}
+.runrow .btn{flex:2}
 .prev{color:var(--muted);font-size:15px;margin:0}
 
 .run .hero{width:100%}
@@ -1095,10 +1099,11 @@ function viewRun(){
   h+='<p class="nextup">'+(nxt?'Straks: <b>'+esc(nxt.n)+'</b>':(pos.k===e.sets-1?'Dit is de laatste ronde':''))+'</p>';
   var lt=lastTime(e.n);if(lt&&pos.k===0)h+='<p class="prev">'+lt+'</p>';
   h+=levCue(e.n);
-  h+='<div class="runact">';
+  /* overslaan en klaar naast elkaar: duim rechts op de hoofdknop */
+  h+='<div class="runact"><div class="runrow"><button class="btn2" data-act="rskip" aria-label="Oefening overslaan">Overslaan</button>';
   if(timed)h+=(runT.state==="idle"?'<button class="btn" data-act="rstart">Start</button>':'<button class="btn ghost" data-act="rstart">Stop</button>');
   else h+='<button class="btn" data-act="rdone">Ronde klaar</button>';
-  h+='<div class="row2"><button class="btn2" data-act="rskip">Oefening overslaan</button></div></div></div></div>';
+  h+='</div></div></div></div>';
   return h;
 }
 function goalList(act){
