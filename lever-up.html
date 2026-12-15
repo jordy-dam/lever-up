@@ -914,10 +914,54 @@ function stopRunTimers(){
   clearInterval(runRest.iv);clearInterval(runT.iv);runRest.iv=0;runT.iv=0;runT.state="idle";
   try{if(runT.wl){runT.wl.release();runT.wl=null;}}catch(e){}
 }
+/* groeien per oefening (DECISIONS.md 2026-12-15): twee volledige sessies op dezelfde hoeveelheid,
+   dan stelt Lev meer voor; bovenaan het bereik volgt de beheersvraag en daarna de zwaardere variant */
+var NEXTV={p1b:"p1a",p1a:"p2a",p2a:"p3a",l1a:"l2a",l2a:"l3a",c1b:"c2a",c2a:"c3b",t1a:"t2a",t2a:"t3b",t1b:"t2b",t2b:"t3a"};
+var PHASE_NEXT={"Beginner, thuis":"Gemiddeld, thuis","Beginner, met ringen":"Gemiddeld, met ringen","Gemiddeld, met ringen":"Gevorderd, met ringen"};
+function amt(r){var m=/^(\d+)(s?)$/.exec(String(r).trim());return m?{v:+m[1],t:!!m[2]}:null;}
+function topOf(c){var a=c&&amt(entryFrom(c).reps);if(!a)return 0;return a.t?Math.max(a.v+10,Math.min(60,a.v*2)):a.v+(a.v>=8?6:4);}
+function stepUp(a,top){var v=a.v+(a.t?(a.v<30?5:10):(a.v<=6?1:2));return Math.min(v,top);}
+function fullStreak(name,reps){
+  var n=0;
+  for(var i=S.sessions.length-1;i>=0;i--){
+    var hit=(S.sessions[i].ex||[]).filter(function(e){return e.n===name;})[0];
+    if(!hit)continue;if(hit.d>=hit.s&&hit.r===reps)n++;else break;
+  }
+  return n;
+}
+function planEntry(name){return S.plan.A.concat(S.plan.B).filter(function(e){return e.n===name;})[0];}
+function atTop(name){var e=planEntry(name),c=cardOf(name),a=e&&amt(e.reps),t=topOf(c);return !a||!t||a.v>=t;}
+function findGrowth(exlog){
+  var ask=S.growAsk||(S.growAsk={});
+  for(var q=0;q<exlog.length;q++){
+    var x=exlog[q],e=planEntry(x.n),c=cardOf(x.n);if(!e||!c||x.d<x.s)continue;
+    var a=amt(e.reps),top=topOf(c);if(!a||!top||a.v>=top)continue;
+    if(ask[x.n]!==undefined&&S.sessions.length-ask[x.n]<2)continue;
+    if(fullStreak(x.n,e.reps)>=2){var to=stepUp(a,top);return {kind:"up",n:x.n,from:e.reps,to:to+(a.t?"s":"")};}
+  }
+  return null;
+}
+function findPhase(){
+  var nx=PHASE_NEXT[S.program],g=PROGRAMS.filter(function(p){return p.n===nx;})[0];if(!g||!progOk(g))return null;
+  if(S.phaseAsk!==undefined&&S.sessions.length-S.phaseAsk<3)return null;
+  var ids=[];S.plan.A.concat(S.plan.B).forEach(function(e){var c=cardOf(e.n);if(c&&ids.indexOf(c.id)<0)ids.push(c.id);});
+  var m=ids.filter(function(id){return skills()[id]==="beheerst";}).length;
+  return ids.length&&m/ids.length>=0.6?{kind:"phase",n:g.n}:null;
+}
+function setReps(name,reps){["A","B"].forEach(function(t){S.plan[t].forEach(function(e){if(e.n===name)e.reps=reps;});});}
+function swapEx(name,c){["A","B"].forEach(function(t){S.plan[t]=S.plan[t].map(function(e){return e.n===name?entryFrom(c):e;});});}
+function amtText(r){var a=amt(r);return a?(a.t?a.v+" sec":a.v+" reps"):esc(r);}
+function suggHtml(g){
+  var two=function(y,ya,na){return '<div class="row" style="margin-top:12px"><button class="btn" style="flex:1" data-act="'+ya+'">'+y+'</button><button class="btn ghost" data-act="'+na+'">Nog niet</button></div>';};
+  if(g.kind==="up")return levBubble('Twee keer alles gehaald bij '+g.n+'. Tijd voor meer: van '+amtText(g.from)+' naar '+amtText(g.to)+'.')+two('Ja, naar '+amtText(g.to),"growyes","growno");
+  if(g.kind==="swap")return levBubble('Klaar voor de volgende stap? '+g.to+' komt in de plaats van '+g.n+'.')+two('Ja, wisselen',"swapyes","swapno");
+  if(g.kind==="phase")return levBubble('Je beheerst het meeste van '+S.program+'. Door naar '+g.n+'?')+two('Ja, volgende fase',"phaseyes","phaseno");
+  return levBubble(g.n+' gaat lekker. Beheers je hem nu?')+two('Ja, beheerst',"skillyes","skillno");
+}
 function findSuggestion(exlog){
   var ask=S.skillAsk||(S.skillAsk={});
   for(var q=0;q<exlog.length;q++){
-    var x=exlog[q];if(x.d<x.s)continue;var c=cardOf(x.n);if(!c||skills()[c.id]==="beheerst")continue;
+    var x=exlog[q];if(x.d<x.s)continue;var c=cardOf(x.n);if(!c||skills()[c.id]==="beheerst"||!atTop(x.n))continue;
     if(ask[c.id]!==undefined&&S.sessions.length-ask[c.id]<3)continue;
     var streak=0;
     for(var i=S.sessions.length-1;i>=0;i--){
@@ -934,10 +978,10 @@ function finishSession(){
   if(!count){toast("Tik eerst minstens één ronde aan");return;}
   stopRunTimers();running=false;
   var plan=S.plan[t]||[],exlog=[];
-  plan.forEach(function(e,i){if(S.draft.skip&&S.draft.skip[i])return;var dn=(S.draft.done[i]||[]).filter(Boolean).length;if(dn>0)exlog.push({n:e.n,d:dn,s:e.sets});});
+  plan.forEach(function(e,i){if(S.draft.skip&&S.draft.skip[i])return;var dn=(S.draft.done[i]||[]).filter(Boolean).length;if(dn>0)exlog.push({n:e.n,d:dn,s:e.sets,r:e.reps});});
   var rankBefore=rankName();S.sessions.push({date:today(),type:t,sets:count,ex:exlog});S.draft=null;
   exlog.forEach(function(x){var c=cardOf(x.n);if(c&&!skills()[c.id])skills()[c.id]="bezig";});
-  var sugg=findSuggestion(exlog);save();var rankAfter=rankName(),rankNew=rankObj();
+  var sugg=findGrowth(exlog)||findSuggestion(exlog)||findPhase();save();var rankAfter=rankName(),rankNew=rankObj();
   wrap={type:t,sets:count,wk:weekSessions(),sugg:sugg,line:rankAfter!==rankBefore?"":(weekSessions()===goalSessions()?(goalSessions()===3?WEEK_LINE:"Weekdoel gehaald. Deze week is van jou."):pick(SESSION_LINES))};
   tab="cards";drawn=null;render();window.scrollTo(0,0);
   if(rankAfter!==rankBefore)setTimeout(function(){levelUp(rankNew);},400);
@@ -1380,7 +1424,7 @@ var SUITKEY={push:"p",pull:"t",core:"c",legs:"l"};
 function viewCards(){
   var cards=DECK.filter(function(c){return c.l===drawLevel&&hasGear(c.id);});
   var h="";
-  if(wrap)h+='<div class="panel wrap"><div class="k">Sessie '+wrap.type+' klaar</div><h2 style="margin:2px 0 4px">'+nRondes(wrap.sets)+' gedaan</h2><p>Week: '+Math.min(wrap.wk,goalSessions())+' van '+goalSessions()+' sessies. Trek je extra kaart.</p>'+(wrap.line?'<div style="margin-top:14px">'+levBubble(wrap.line)+'</div>':'')+(wrap.sugg?'<div style="margin-top:14px">'+levBubble(wrap.sugg.n+' gaat lekker. Beheers je hem nu?')+'<div class="row" style="margin-top:12px"><button class="btn" style="flex:1" data-act="skillyes">Ja, beheerst</button><button class="btn ghost" data-act="skillno">Nog niet</button></div></div>':'')+'</div>';
+  if(wrap)h+='<div class="panel wrap"><div class="k">Sessie '+wrap.type+' klaar</div><h2 style="margin:2px 0 4px">'+nRondes(wrap.sets)+' gedaan</h2><p>Week: '+Math.min(wrap.wk,goalSessions())+' van '+goalSessions()+' sessies. Trek je extra kaart.</p>'+(wrap.line?'<div style="margin-top:14px">'+levBubble(wrap.line)+'</div>':'')+(wrap.sugg?'<div style="margin-top:14px">'+suggHtml(wrap.sugg)+'</div>':'')+'</div>';
   if(!wrap)h+='<p class="muted" style="margin:0 2px 14px">Even iets extra doen? Trek een kaart, doe de oefening en hij telt mee als extra training, ook op een rustdag.</p>';
   h+='<div class="seg" role="group" aria-label="Niveau" style="margin:0 0 4px">'+[1,2,3].map(function(l){return '<button data-act="level" data-v="'+l+'" aria-pressed="'+(drawLevel===l)+'">Niveau '+l+'</button>';}).join("")+'</div>';
   h+='<div class="carousel'+(drawn?' picked':'')+'" id="carousel" role="region" aria-roledescription="carrousel" tabindex="0" aria-label="Kaarten van niveau '+drawLevel+'">'+cards.map(function(c){
@@ -1550,7 +1594,13 @@ document.getElementById("app").addEventListener("click",function(ev){
   if(act==="skills"){skillsOpen=true;render();window.scrollTo(0,0);return;}
   if(act==="skillsclose"){skillsOpen=false;render();return;}
   if(act==="skill"){var sid=b.getAttribute("data-id"),rb=rankIdx(),gm=goalShift(sid,function(){if(v==="nieuw")delete skills()[sid];else skills()[sid]=v;});save();render();toast(gm||(v==="beheerst"?pick(SKILL_LINES):"Status bijgewerkt"));if(gm)confetti();afterRank(rb);checkBadges();return;}
-  if(act==="skillyes"){if(!wrap||!wrap.sugg)return;var rb2=rankIdx(),sid2=wrap.sugg.id,gm2=goalShift(sid2,function(){skills()[sid2]="beheerst";});wrap.sugg=null;save();render();toast(gm2||pick(SKILL_LINES));if(gm2)confetti();afterRank(rb2);checkBadges();return;}
+  if(act==="skillyes"){if(!wrap||!wrap.sugg)return;var rb2=rankIdx(),sid2=wrap.sugg.id,sn2=wrap.sugg.n,gm2=goalShift(sid2,function(){skills()[sid2]="beheerst";});var nv2=!gm2&&NEXTV[sid2]&&cardById(NEXTV[sid2]);wrap.sugg=nv2&&hasGear(nv2.id)&&!planEntry(nv2.n)?{kind:"swap",n:sn2,to:nv2.n,id:nv2.id}:null;save();render();toast(gm2||pick(SKILL_LINES));if(gm2)confetti();afterRank(rb2);checkBadges();return;}
+  if(act==="growyes"){if(!wrap||!wrap.sugg)return;setReps(wrap.sugg.n,wrap.sugg.to);toast(wrap.sugg.n+": nu "+amtText(wrap.sugg.to));wrap.sugg=null;save();render();return;}
+  if(act==="growno"){if(!wrap||!wrap.sugg)return;(S.growAsk||(S.growAsk={}))[wrap.sugg.n]=S.sessions.length;wrap.sugg=null;save();render();return;}
+  if(act==="swapyes"){if(!wrap||!wrap.sugg)return;swapEx(wrap.sugg.n,cardById(wrap.sugg.id));toast(wrap.sugg.to+" staat in je plan");wrap.sugg=null;save();render();return;}
+  if(act==="swapno"){if(!wrap)return;wrap.sugg=null;render();return;}
+  if(act==="phaseyes"){if(!wrap||!wrap.sugg)return;var g3=PROGRAMS.filter(function(p){return p.n===wrap.sugg.n;})[0];S.plan={A:g3.A.map(function(id){return entryFrom(cardById(id));}),B:g3.B.map(function(id){return entryFrom(cardById(id));})};S.program=g3.n;S.draft=null;toast("Op naar "+g3.n);wrap.sugg=null;save();render();return;}
+  if(act==="phaseno"){if(!wrap)return;S.phaseAsk=S.sessions.length;wrap.sugg=null;save();render();return;}
   if(act==="skillno"){if(!wrap||!wrap.sugg)return;(S.skillAsk||(S.skillAsk={}))[wrap.sugg.id]=S.sessions.length;wrap.sugg=null;save();render();return;}
   if(act==="tipnext"){tipIdx=(tipIdx+1)%ALLTIPS.length;render();return;}
   if(act==="tipprev"){tipIdx=(tipIdx-1+ALLTIPS.length)%ALLTIPS.length;render();return;}
@@ -1588,7 +1638,7 @@ document.getElementById("app").addEventListener("click",function(ev){
     if(!retrainArmed){retrainArmed=true;render();setTimeout(function(){if(retrainArmed){retrainArmed=false;if(tab==="profile")render();}},4000);return;}
     /* training opnieuw: eten, gewicht, profiel en instellingen blijven; daarna de keuze van doel of programma */
     var prev2=JSON.stringify(S),d0=defaults();retrainArmed=false;stopRunTimers();running=false;
-    ["goal","plan","sessions","cards","draft","skills","skillAsk","badges"].forEach(function(k){S[k]=d0[k];});
+    ["goal","plan","sessions","cards","draft","skills","skillAsk","badges"].forEach(function(k){S[k]=d0[k];});delete S.growAsk;delete S.phaseAsk;
     delete S.program;delete S.cardLog;delete S.cardEx;S.onboarded=false;obStep=3;tab="today";detail=null;save();render();window.scrollTo(0,0);
     toast("Training gewist",function(){S=JSON.parse(prev2);save();render();});return;}
   if(act==="wipe"){
