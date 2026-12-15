@@ -1251,6 +1251,7 @@ function padPanel(){
 }
 /* weekkaart: rondes per spiergroep sinds maandag (secundair telt 0,4), vaste schaal zodat een lichte week er licht uitziet. Een extra kaart telt als één ronde */
 var MSTEPS=[3,6,10,15];
+var MPARTS=[["borst",["chest"]],["schouders",["front_delt","rear_delt"]],["rug",["lats","upper_back","lower_back"]],["armen",["triceps","biceps","forearms"]],["core",["abs","obliques","hip_flexors"]],["benen",["glutes","quads","hamstrings","calves"]]];
 function muscleCard(){
   var cut=weekStart(new Date()).getTime(),load={},keys=Object.keys(MLABEL);
   S.sessions.forEach(function(x){
@@ -1262,13 +1263,15 @@ function muscleCard(){
     m[0].forEach(function(k){load[k]=(load[k]||0)+1;});m[1].forEach(function(k){load[k]=(load[k]||0)+.4;});
   });
   function lv(k){var v=load[k]||0;if(!v)return 0;for(var i=0;i<MSTEPS.length;i++)if(v<MSTEPS[i])return i+1;return 5;}
-  var top=keys.filter(function(k){return lv(k)>0;}).sort(function(a,b){return load[b]-load[a];}).slice(0,3),none=keys.filter(function(k){return !lv(k);});
-  function nm(l){return l.map(function(k){return MLABEL[k].toLowerCase();}).join(", ");}
+  /* tekst per lichaamsdeel i.p.v. 16 spiergroepen: twee korte regels; de kaart zelf toont het detail */
+  var parts=MPARTS.map(function(p){return {n:p[0],v:p[1].reduce(function(t,k){return t+(load[k]||0);},0)};});
+  var top=parts.filter(function(p){return p.v>0;}).sort(function(a,b){return b.v-a.v;}).slice(0,2),none=parts.filter(function(p){return !p.v;}),least=parts.slice().sort(function(a,b){return a.v-b.v;})[0];
+  function nm(l){var n=l.map(function(p){return p.n;});return n.length>1?n.slice(0,-1).join(", ")+" en "+n[n.length-1]:n[0];}
   var leg=["0","1–2","3–5","6–9","10–14","15+"].map(function(t,i){return '<span class="l'+i+'"><i></i>'+t+'</span>';}).join("");
   var map=muscleMap(function(r){var l=lv(r);return l?"l"+l:"";});
   return '<div class="panel"><div class="k mk">Wat je traint <span>deze week, sinds maandag</span></div>'+map+
     '<div class="mleg" role="img" aria-label="Kleur per spiergroep: rondes deze week, van licht naar zwaar">'+leg+'</div>'+
-    '<p class="mtxt">'+(top.length?'<b>Meest:</b> '+nm(top)+'<br>':'Nog geen sessie deze week.<br>')+(none.length?'<b>Nog niets:</b> '+nm(none):'<b>Alles geraakt deze week.</b>')+'</p></div>';
+    '<p class="mtxt">'+(!top.length?'Nog geen training deze week.':'<b>Meest:</b> '+nm(top)+'<br>'+(none.length?'<b>Nog niets:</b> '+nm(none):'<b>Minst:</b> '+nm([least])))+'</p></div>';
 }
 function milesPanel(){
   var B=badgeList(),got=function(b){return S.badges&&S.badges[b.id]!==undefined||b.ok;},earned=B.filter(got),nxt=B.filter(function(b){return !got(b);})[0];
