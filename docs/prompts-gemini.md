@@ -37,7 +37,7 @@ Camera (vast): zijaanzicht op borsthoogte, horizontaal, geen perspectiefverteken
 Uitvoering: toon de oefening technisch exact zoals beschreven, in het midden van de beweging, zonder extra bewegingen of hulpmiddelen. Bij twijfel: de beschrijving volgt letterlijk, geen eigen interpretatie.
 ```
 
-## Volgende 1: Lev-poses (1 blad)
+## Klaar: Lev-poses (1 blad, niet opnieuw maken)
 
 Waar: het rustscherm toont `pose-tired` in de ring (de andere kunnen daar later wisselen), de rest is voor het afrondpaneel en tips. Tot die tijd gebruikt de app Lev's gezicht.
 
@@ -155,7 +155,7 @@ Alle oefeningen hebben genoeg aan twee standen. Bij houdingen die je vasthoudt (
 
 **Zo werk je**
 
-1. Geef het blad **Parallette push-ups** mee als referentie (stijl, Lev, achtergrond, camera). Voor een liggende oefening mag het karakterblad er als tweede bij.
+1. Geef **twee** referenties mee: het blad **Parallette push-ups** (stijl, achtergrond, camera) en het **karakterblad** (`assets/lev/character-sheet.webp`, Lev zelf). Begin een nieuw gesprek in de beeldgenerator: een oud gesprek met het navy stijlblok trekt Lev naar de cartoonversie.
 2. Plak het **pareblok**, en daarna de regel van de oefening.
 3. Sla op als `assets/_raw/ex-<naam>.png` (de naam staat bij elke oefening) en geef het aan mij, of knip zelf (onderaan).
 4. Controle per resultaat: is het dezelfde Lev in beide panelen, staat de uitrusting op dezelfde plek, en klopt de beweging? Zo niet, zeg welk van de drie fout is.
@@ -165,9 +165,9 @@ Alle oefeningen hebben genoeg aan twee standen. Bij houdingen die je vasthoudt (
 ```
 Gebruik de bijgevoegde afbeelding als exacte referentie voor stijl, personage, achtergrond en camera. Maak één liggende afbeelding (16:9) met twee panelen van gelijke grootte naast elkaar. Links: de beginstand van de oefening. Rechts: de eindstand van dezelfde oefening. In beide panelen dezelfde Lev, dezelfde uitrusting op dezelfde plek, dezelfde camera en hetzelfde licht; alleen Lev's houding verandert.
 
-Lev: atletische man van rond de dertig, korte donkere haren, donkerblauwe pet met een lime-groen ringetje als logo, helderblauw sportshirt, donkere short, grijze sokken, donkere sportschoenen. Geconcentreerde, rustige uitdrukking.
+Lev: precies de man uit de referentie, met hetzelfde gezicht (hoekige kaak, rechte neus, smalle ogen), dezelfde gespierde bouw (brede schouders, duidelijke armspieren) en dezelfde verhoudingen. Korte donkere haren, donkerblauwe pet met een lime-groen ringetje als logo, helderblauw sportshirt, donkere short, grijze sokken, donkere sportschoenen. Geconcentreerde, rustige uitdrukking. Geen rond cartoongezicht, geen grote ogen, geen slanker of jonger lichaam.
 
-Stijl: schone, platte illustratie met zachte schaduwvlakken, zoals de referentie. Effen lichtgrijze achtergrond, zachte schaduw op de vloer onder Lev. Camera: zijaanzicht, iets van boven, Lev en de uitrusting in het midden van elk paneel, volledig in beeld met ruime marge rondom (ook bij liggende oefeningen: hoofd en voeten niet afgesneden). Geen tekst, geen nummers, geen pijlen, geen logo's, geen extra personen.
+Stijl: precies de tekenstijl van de referentie: semi-realistische illustratie met zachte schaduwen en dunne, donkere contouren in de kleur van het vlak. Geen dikke zwarte stripcontouren, geen comic-stijl. Effen lichtgrijze achtergrond, zachte schaduw op de vloer onder Lev. Camera: zijaanzicht, iets van boven, Lev en de uitrusting in het midden van elk paneel, volledig in beeld met ruime marge rondom (ook bij liggende oefeningen: hoofd en voeten niet afgesneden). Geen tekst, geen nummers, geen pijlen, geen logo's, geen extra personen.
 
 Toon de oefening technisch precies zoals hieronder beschreven, zonder eigen interpretatie.
 ```
