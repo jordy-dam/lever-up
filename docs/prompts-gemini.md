@@ -12,7 +12,7 @@ Eén document voor alle beelden. Alles werkt met **contactbladen**: zes beelden 
 | Rangbeelden (Lev + 5 rangen) | Voortgang, Level up | klaar | `assets/ranks/` |
 | **Lev-poses (6)** | rustscherm, afronden | **klaar (2026-10-11)** | `assets/lev/pose-*.webp` |
 | **Oefeningen per soort (24, 4 bladen)** | kaarten, focusscherm, uitgelicht scherm | **volgende** | `assets/cards/<id>.webp` |
-| Begin- en eindposities (8 oefeningen) | wisselend plaatje op het uitgelichte scherm | later | `assets/exercises/` |
+| **Begin- en eindstand (17 oefeningen, 2 klaar)** | wisselend plaatje op het uitgelichte scherm en het focusscherm | **volgende (2026-12-15)** | `assets/exercises/<naam>-start\|end.webp` |
 | Badges (4) en app-icoon | Voortgang, telefoon | later | `assets/badges/`, `assets/icons/` |
 
 ## Zo werk je
@@ -145,20 +145,133 @@ python3 tools/sheet-cut.py assets/_raw/hang-t3a.png assets/cards t3a --cols 1
 python3 tools/sheet-cut.py assets/_raw/hang-c2b.png assets/cards c2b --cols 1
 ```
 
-## Later: begin- en eindposities (animatie)
+## Volgende: begin- en eindstand per oefening (17 beelden-paren)
 
-Voor een wisselend plaatje op het uitgelichte scherm (nu staat er één beeld). Per oefening een start- en een eindbeeld in dezelfde zaal, 4:3, het eindbeeld als bewerking van het startbeeld: "Behoud alles exact hetzelfde. Verander alleen de houding van Lev naar: ...". Bestanden: `assets/exercises/<naam-met-streepjes>-start.webp` en `-end.webp`. Het Parallette-paar dat er nu staat heeft een lichte achtergrond en past er niet bij; vervang het.
+Dezelfde stijl als de twee paren die er al zijn en goedgekeurd zijn: **Parallette push-ups** (`assets/_raw/parallette-push-ups-sheet.webp`) en **Pull-ups** (`assets/_raw/pull-ups-sheet.png`). Eén afbeelding per oefening, met twee panelen naast elkaar: links de beginstand, rechts de eindstand. De app wisselt ze af op het uitgelichte scherm en het focusscherm. Gaat dit boven de kaartbeelden in: heeft een oefening een paar, dan toont de app dat; anders het kaartbeeld of "Plaatje volgt".
 
-| Oefening | Start | Eind |
-|---|---|---|
-| Parallette push-ups | plank bovenaan op de parallettes | borst laag tussen de parallettes |
-| Ring rows | achterover onder de ringen, armen gestrekt | borst bij de ringen |
-| Pike push-ups | omgekeerde V, heupen hoog | hoofd laag richting de vloer |
-| Hollow hold | liggend op de rug, armen boven het hoofd | schouders en benen los van de grond |
-| Ring rows, voeten verhoogd | horizontaal, voeten op de kist | borst bij de ringen |
-| Split squats | rechtop in spreidstand | diep, achterste knie bijna op de grond |
-| Tuck L-sit op parallettes | steun op gestrekte armen, voeten op de vloer | knieën opgetrokken, voeten los |
-| Dead bug | armen omhoog, knieën 90 graden | tegengestelde arm en been gestrekt |
+Let op: deze stijl wijkt af van het stijlblok hierboven (lichtgrijze achtergrond in plaats van marineblauw). Dat is bewust, Jordy koos het parallettes-paar als maatstaf. Gebruik voor deze paren het blok hieronder, niet het stijlblok.
+
+Alle oefeningen hebben genoeg aan twee standen. Bij houdingen die je vasthoudt (Plank, Hollow hold, Side plank, Frog stand, Prone cobra) is links het opzetten en rechts de houding zelf.
+
+**Zo werk je**
+
+1. Geef het blad **Parallette push-ups** mee als referentie (stijl, Lev, achtergrond, camera). Voor een liggende oefening mag het karakterblad er als tweede bij.
+2. Plak het **pareblok**, en daarna de regel van de oefening.
+3. Sla op als `assets/_raw/ex-<naam>.png` (de naam staat bij elke oefening) en geef het aan mij, of knip zelf (onderaan).
+4. Controle per resultaat: is het dezelfde Lev in beide panelen, staat de uitrusting op dezelfde plek, en klopt de beweging? Zo niet, zeg welk van de drie fout is.
+
+**Pareblok (plak dit vóór elke oefening)**
+
+```
+Gebruik de bijgevoegde afbeelding als exacte referentie voor stijl, personage, achtergrond en camera. Maak één liggende afbeelding (16:9) met twee panelen van gelijke grootte naast elkaar. Links: de beginstand van de oefening. Rechts: de eindstand van dezelfde oefening. In beide panelen dezelfde Lev, dezelfde uitrusting op dezelfde plek, dezelfde camera en hetzelfde licht; alleen Lev's houding verandert.
+
+Lev: atletische man van rond de dertig, korte donkere haren, donkerblauwe pet met een lime-groen ringetje als logo, helderblauw sportshirt, donkere short, grijze sokken, donkere sportschoenen. Geconcentreerde, rustige uitdrukking.
+
+Stijl: schone, platte illustratie met zachte schaduwvlakken, zoals de referentie. Effen lichtgrijze achtergrond, zachte schaduw op de vloer onder Lev. Camera: zijaanzicht, iets van boven, Lev en de uitrusting in het midden van elk paneel, volledig in beeld met ruime marge rondom (ook bij liggende oefeningen: hoofd en voeten niet afgesneden). Geen tekst, geen nummers, geen pijlen, geen logo's, geen extra personen.
+
+Toon de oefening technisch precies zoals hieronder beschreven, zonder eigen interpretatie.
+```
+
+### Ronde 1: wat in je programma's staat (14)
+
+Dit zijn de oefeningen van Thuis, fase 1 en 2 die nog geen beeld hebben.
+
+**Incline push-ups** (`ex-incline-push-ups.png`, p1a)
+```
+Oefening: incline push-up met de handen op de rand van een stevige houten bank op kniehoogte. Links: armen gestrekt, lichaam in één rechte schuine lijn van hoofd tot hielen, voeten op de vloer. Rechts: ellebogen gebogen, borst vlak boven de rand van de bank, lichaam nog steeds één rechte lijn, billen niet omhoog.
+```
+
+**Pike push-ups** (`ex-pike-push-ups.png`, p2b)
+```
+Oefening: pike push-up op de vloer. Links: omgekeerde V, handen op de vloer iets breder dan de schouders, armen gestrekt, heupen hoog, benen bijna gestrekt, hoofd tussen de armen. Rechts: ellebogen gebogen, kruin van het hoofd vlak boven de vloer tussen en iets voor de handen, heupen blijven hoog.
+```
+
+**Prone cobra** (`ex-prone-cobra.png`, pc1)
+```
+Oefening: prone cobra, liggend op een dunne donkergrijze mat. Links: Lev ligt plat op zijn buik, voorhoofd net boven de mat, armen langs zijn lichaam met de handpalmen naar de mat. Rechts: borst en handen een paar centimeter los van de mat, schouderbladen naar elkaar geknepen, armen langs het lichaam met de duimen omhoog, nek in het verlengde van de rug, blik naar de vloer, benen blijven op de mat.
+```
+
+**Plank** (`ex-plank.png`, c1b)
+```
+Oefening: onderarmplank op een dunne donkergrijze mat. Links: Lev op zijn knieën en onderarmen, ellebogen recht onder zijn schouders, klaar om op te zetten. Rechts: de plank zelf: op onderarmen en tenen, lichaam in één rechte lijn van hoofd tot hielen, heupen niet omhoog en niet doorgezakt.
+```
+
+**Squats** (`ex-squats.png`, l1a)
+```
+Oefening: squat zonder gewicht. Links: rechtop staan, voeten op heupbreedte, tenen iets naar buiten, armen langs het lichaam. Rechts: diepe squat, bovenbenen minstens horizontaal, hielen op de vloer, knieën in de richting van de tenen, rug recht, armen gestrekt naar voren voor balans.
+```
+
+**Push-ups** (`ex-push-ups.png`, p2a)
+```
+Oefening: push-up op de vloer, handen direct op de vloer (geen parallettes). Links: armen gestrekt, handen onder de schouders, lichaam in één rechte lijn van hoofd tot hielen. Rechts: borst vlak boven de vloer, ellebogen schuin naar achter (niet wijd uit), lichaam nog steeds één rechte lijn.
+```
+
+**Bird dog** (`ex-bird-dog.png`, bd1)
+```
+Oefening: bird dog op een dunne donkergrijze mat. Links: op handen en knieën, handen onder de schouders, knieën onder de heupen, rug plat als een tafel. Rechts: de linkerarm gestrekt naar voren en het rechterbeen gestrekt naar achter, beide horizontaal in één lijn met de rug, rug blijft plat, heupen recht.
+```
+
+**Hollow hold** (`ex-hollow-hold.png`, c2a)
+```
+Oefening: hollow hold op een dunne donkergrijze mat. Links: Lev ligt op zijn rug, armen gestrekt boven zijn hoofd, benen gestrekt, alles op de mat. Rechts: schouders en gestrekte benen een stukje los van de mat, armen gestrekt naast de oren, onderrug plat op de mat, lichaam als een ondiepe banaan.
+```
+
+**Dead bug** (`ex-dead-bug.png`, c1a)
+```
+Oefening: dead bug op een dunne donkergrijze mat. Links: Lev ligt op zijn rug, armen recht omhoog naar het plafond, heupen en knieën in een hoek van 90 graden, onderbenen horizontaal. Rechts: de rechterarm gestrekt naar achter boven het hoofd en het linkerbeen gestrekt vlak boven de vloer; de andere arm en het andere been blijven in de beginstand, onderrug plat.
+```
+
+**Glute bridges** (`ex-glute-bridges.png`, l1b)
+```
+Oefening: glute bridge op een dunne donkergrijze mat. Links: Lev ligt op zijn rug, knieën gebogen, voeten plat op de vloer op heupbreedte, armen langs het lichaam. Rechts: heupen omhoog tot één rechte lijn van schouders tot knieën, schouders en voeten blijven op de vloer, billen aangespannen.
+```
+
+**Tuck L-sit op parallettes** (`ex-tuck-l-sit-op-parallettes.png`, c3a)
+```
+Oefening: tuck L-sit op twee lage parallettes (dezelfde parallettes als in de referentie), parallel naast elkaar op schouderbreedte. Links: Lev zit tussen de parallettes, handen om de grepen, armen gestrekt, voeten nog op de vloer. Rechts: Lev drukt zich op met gestrekte armen, schouders omlaag, knieën opgetrokken tegen de borst, voeten los van de vloer, zwevend tussen de parallettes.
+```
+
+**Split squats** (`ex-split-squats.png`, l2a)
+```
+Oefening: split squat zonder gewicht. Links: rechtop in een grote spreidstand, linkervoet voor, rechtervoet achter op de bal van de voet, handen in de zij. Rechts: diep gezakt, voorste bovenbeen horizontaal, achterste knie net boven de vloer, bovenlichaam rechtop.
+```
+
+**Hollow rocks** (`ex-hollow-rocks.png`, c3b)
+```
+Oefening: hollow rocks op een dunne donkergrijze mat, in een stijve hollow-houding (armen gestrekt naast de oren, benen gestrekt, lichaam als een banaan). Links: naar achter gewiegd: schouders op de mat, benen hoog. Rechts: naar voren gewiegd: onderrug op de mat, schouders hoog, benen laag. In beide panelen exact dezelfde lichaamsvorm, alleen gekanteld.
+```
+
+**Pistol squat naar bank** (`ex-pistol-squat-naar-bank.png`, l3a)
+```
+Oefening: pistol squat naar een lage houten bank (zithoogte) achter Lev. Links: Lev staat op zijn rechterbeen voor de bank, linkerbeen gestrekt naar voren boven de vloer, armen gestrekt naar voren. Rechts: Lev is op één been gezakt tot zijn billen de bank net raken, linkerbeen nog steeds gestrekt naar voren, armen naar voren, rug recht.
+```
+
+### Ronde 2: de overige basiskaarten (3)
+
+**Side plank** (`ex-side-plank.png`, sp1)
+```
+Oefening: zijplank op een dunne donkergrijze mat, camera van voren zodat je de zijkant van de plank ziet. Links: Lev ligt op zijn zij op zijn onderarm, elleboog recht onder de schouder, benen gestrekt en op elkaar, heup nog op de mat. Rechts: heup omhoog tot één rechte lijn van hoofd tot voeten, steunend op onderarm en de zijkant van de onderste voet, bovenste hand in de zij.
+```
+
+**Calf raises** (`ex-calf-raises.png`, cr1)
+```
+Oefening: calf raise op de rand van een houten traptree of lage stevige verhoging. Links: Lev staat met de ballen van zijn voeten op de rand, hielen gezakt tot onder het niveau van de rand, één hand licht tegen een muur voor balans. Rechts: hoog op zijn tenen, hielen zo hoog mogelijk, lichaam recht.
+```
+
+**Frog stand** (`ex-frog-stand.png`, fs1)
+```
+Oefening: frog stand op twee lage parallettes (dezelfde als in de referentie), parallel op schouderbreedte. Links: Lev zit gehurkt, handen om de grepen, ellebogen gebogen, knieën tegen de buitenkant van zijn bovenarmen, voeten op de vloer. Rechts: hij leunt naar voren tot zijn voeten loskomen, knieën rusten op zijn ellebogen, hoofd naar voren, in balans op zijn handen.
+```
+
+**Knippen** (één paar per blad; de app pakt het vanzelf op)
+
+```
+for n in incline-push-ups pike-push-ups prone-cobra plank squats push-ups bird-dog hollow-hold dead-bug glute-bridges tuck-l-sit-op-parallettes split-squats hollow-rocks pistol-squat-naar-bank side-plank calf-raises frog-stand; do
+  [ -f assets/_raw/ex-$n.png ] && python3 tools/sheet-cut.py assets/_raw/ex-$n.png assets/exercises $n-start $n-end --cols 2
+done
+```
+
+Nog zonder paar, en voorlopig niet nodig omdat ze niet in je programma's staan: Langzame wall push-ups, Ring push-ups, de ring rows, Scapula-hang, Chin-up negatives, Hanging knee raises, Wall sit, Jump squats en de elf doelstappen. Die volgen als je ze gaat doen.
 
 ## Later: badges en app-icoon
 
