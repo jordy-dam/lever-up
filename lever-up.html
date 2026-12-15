@@ -579,7 +579,7 @@ function defaults(){
 }
 
 /* ================= state + persistence ================= */
-var S=load(), tab="today", drawn=null, drawLevel=1, detail=null, wrap=null, wSel=null, profOpen={weight:false,tips:false,settings:false,data:false}, avatarOpen=false, skillsOpen=false, treeOpen=false, treeChoose=false, milesOpen=false, wipeArmed=false, running=false, runPhase="work", obStep=1, bld=null, bldName="", bldNameTouched=false, bldType="A", bldLib=false, bldSuit="push", bldProg=-1;
+var S=load(), tab="today", drawn=null, drawLevel=1, detail=null, wrap=null, wSel=null, profOpen={weight:false,tips:false,settings:false,data:false}, avatarOpen=false, skillsOpen=false, treeOpen=false, treeChoose=false, milesOpen=false, wipeArmed=false, retrainArmed=false, running=false, runPhase="work", obStep=1, bld=null, bldName="", bldNameTouched=false, bldType="A", bldLib=false, bldSuit="push", bldProg=-1;
 var dbRef=null, saveTimer=null;
 /* ?demo toont voorbeeldgegevens, zonder iets op te slaan; ?demo=levelup toont ook het Level up-scherm */
 var DEMO=/[?&]demo/.test(location.search);
@@ -1122,7 +1122,7 @@ function viewToday(){
   if(detail!==null&&plan[detail])return viewDetail(plan[detail],type);
   var rs=remainingSets(plan,d),started=rs.done>0,pos=runPos(),nm=(S.profile&&S.profile.name)||"";
   var gp=pathById(S.goal),gs=gp?cardById(stepsOf(gp)[curStep(gp)]):null,gmast=gp?stepsOf(gp).filter(function(id){return skills()[id]==="beheerst";}).length:0;
-  var h=gp?'<button class="goalhead" data-act="tree"><span class="gh1"><b>'+gp.n+'</b><span>'+(pathDone(gp)?'bereikt':'stap '+(curStep(gp)+1)+' van '+stepsOf(gp).length)+'</span></span><span class="gbar" aria-hidden="true"><i style="width:'+Math.round(gmast/stepsOf(gp).length*100)+'%"></i></span></button>':'<div class="goalhead plain"><span class="gh1"><b>'+esc(progName())+'</b></span><button class="linkbtn" data-act="tree" style="margin:0">Kies een doel</button></div>';
+  var h=gp?'<button class="goalhead" data-act="tree"><span class="gh1"><b>'+esc(S.program===gp.n?gp.n:progName())+'</b><span>'+(S.program===gp.n?'':gp.n+': ')+(pathDone(gp)?'bereikt':'stap '+(curStep(gp)+1)+' van '+stepsOf(gp).length)+'</span></span><span class="gbar" aria-hidden="true"><i style="width:'+Math.round(gmast/stepsOf(gp).length*100)+'%"></i></span></button>':'<div class="goalhead plain"><span class="gh1"><b>'+esc(progName())+'</b></span><button class="linkbtn" data-act="tree" style="margin:0">Kies een doel</button></div>';
   h+=weekStrip();
   if(!plan.length){
     h+='<div class="panel"><p>Nog geen oefeningen in deze sessie.</p><button class="btn full" data-act="edit" style="margin-top:12px">Programma aanpassen</button></div>';
@@ -1501,6 +1501,7 @@ function viewProfile(){
     '<div class="setcol"><b>Sync met de Pi</b><input type="text" id="piurl" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://jouw-pi.ts.net:8443" value="'+esc(pu)+'" aria-label="Adres van de Pi"><p class="muted" style="font-size:14px;margin:8px 0 10px" role="status">'+pst+'</p><button class="btn ghost full" data-act="piset">'+(pu?'Opnieuw verbinden':'Verbinden')+'</button></div><div style="height:16px"></div>'+
     '<button class="btn ghost full" data-act="export">Back-up opslaan</button><div style="height:8px"></div>'+
     '<button class="btn ghost full" data-act="importpick">Back-up terugzetten</button><input id="impfile" type="file" accept="application/json,.json" hidden>'+
+    '<div style="height:8px"></div><button class="btn ghost full" data-act="retrain">'+(retrainArmed?'Zeker weten? Tik nogmaals':'Training opnieuw beginnen')+'</button><p class="muted" style="font-size:14px;margin:8px 0 0">Wist programma, doel, sessies, vaardigheden en kaarten. Eten, gewicht en instellingen blijven.</p>'+
     '<button class="linkbtn" data-act="wipe" style="color:#ffb4a8">'+(wipeArmed?'Zeker weten? Tik nogmaals om alles te wissen':'Alles wissen')+'</button>');
   h+='<p class="muted" style="text-align:center;font-size:13px;margin:16px 0">Lever-up &middot; Lev traint met je mee</p>';
   return h;
@@ -1570,6 +1571,13 @@ document.getElementById("app").addEventListener("click",function(ev){
     piReady=false;piStat={s:"",at:0};render();
     piPull().then(function(){render();if(pv)toast(piStat.s==="ok"?"Verbonden met de Pi":"Pi niet bereikbaar");});return;}
   if(act==="importpick"){document.getElementById("impfile").click();return;}
+  if(act==="retrain"){
+    if(!retrainArmed){retrainArmed=true;render();setTimeout(function(){if(retrainArmed){retrainArmed=false;if(tab==="profile")render();}},4000);return;}
+    /* training opnieuw: eten, gewicht, profiel en instellingen blijven; daarna de keuze van doel of programma */
+    var prev2=JSON.stringify(S),d0=defaults();retrainArmed=false;stopRunTimers();running=false;
+    ["goal","plan","sessions","cards","draft","skills","skillAsk","badges"].forEach(function(k){S[k]=d0[k];});
+    delete S.program;delete S.cardLog;delete S.cardEx;S.onboarded=false;obStep=3;tab="today";detail=null;save();render();window.scrollTo(0,0);
+    toast("Training gewist",function(){S=JSON.parse(prev2);save();render();});return;}
   if(act==="wipe"){
     if(!wipeArmed){wipeArmed=true;render();setTimeout(function(){if(wipeArmed){wipeArmed=false;if(tab==="profile")render();}},4000);return;}
     var prev=JSON.stringify(S);wipeArmed=false;S=defaults();obStep=1;try{localStorage.removeItem(KEY);}catch(e){}
