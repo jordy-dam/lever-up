@@ -13,6 +13,7 @@ services:
       PORT: "8787"
     volumes:
       - ./sync.py:/app/sync.py:ro
+      - ./mcp.py:/app/mcp.py:ro   # MCP via: ssh pi docker exec -i lever-up-sync python /app/mcp.py
       - /mnt/backup/lever-up:/data
     ports:
       - "127.0.0.1:8787:8787"
