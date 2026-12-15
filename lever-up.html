@@ -1249,13 +1249,17 @@ function padPanel(){
   });
   return '<button class="panel padp" data-act="tree"><div class="k">Jouw pad</div><div class="chain" role="img" aria-label="'+(stepsOf(p).length-left)+' van '+stepsOf(p).length+' stappen beheerst">'+ch+'</div><b>'+(done?'Doel bereikt: '+p.n:'Nog '+left+(left===1?' stap':' stappen')+' tot '+p.n)+'</b><span>'+(done?'Tijd voor een nieuw doel.':'Nu: '+esc(cardById(stepsOf(p)[ci]).n))+'</span></button>';
 }
-/* weekkaart: rondes per spiergroep sinds maandag (secundair telt 0,4), vaste schaal zodat een lichte week er licht uitziet */
+/* weekkaart: rondes per spiergroep sinds maandag (secundair telt 0,4), vaste schaal zodat een lichte week er licht uitziet. Een extra kaart telt als één ronde */
 var MSTEPS=[3,6,10,15];
 function muscleCard(){
   var cut=weekStart(new Date()).getTime(),load={},keys=Object.keys(MLABEL);
   S.sessions.forEach(function(x){
     if(!x.ex||parseYmd(x.date).getTime()<cut)return;
     x.ex.forEach(function(e){var m=MUSCLES[String(e.n).toLowerCase()];if(!m)return;m[0].forEach(function(k){load[k]=(load[k]||0)+e.d;});m[1].forEach(function(k){load[k]=(load[k]||0)+e.d*.4;});});
+  });
+  (S.cardEx||[]).forEach(function(x){
+    var m=MUSCLES[String(x.n).toLowerCase()];if(!m||parseYmd(x.date).getTime()<cut)return;
+    m[0].forEach(function(k){load[k]=(load[k]||0)+1;});m[1].forEach(function(k){load[k]=(load[k]||0)+.4;});
   });
   function lv(k){var v=load[k]||0;if(!v)return 0;for(var i=0;i<MSTEPS.length;i++)if(v<MSTEPS[i])return i+1;return 5;}
   var top=keys.filter(function(k){return lv(k)>0;}).sort(function(a,b){return load[b]-load[a];}).slice(0,3),none=keys.filter(function(k){return !lv(k);});
@@ -1622,7 +1626,7 @@ document.getElementById("app").addEventListener("click",function(ev){
   }
   if(act==="done"){
     if(!drawn)return;
-    S.cards[drawn.id]=(S.cards[drawn.id]||0)+1;(S.cardLog=S.cardLog||[]).push(today());save();
+    S.cards[drawn.id]=(S.cards[drawn.id]||0)+1;(S.cardLog=S.cardLog||[]).push(today());(S.cardEx=S.cardEx||[]).push({date:today(),n:drawn.n});save();
     var again=S.cards[drawn.id]>1;toast(pick(CARD_LINES)+(again?" ("+S.cards[drawn.id]+"e keer)":"")+" Telt als extra training.");wrap=null;drawn=null;render();setTimeout(function(){checkBadges();},500);return;
   }
 });

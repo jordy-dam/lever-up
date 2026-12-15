@@ -71,6 +71,12 @@ class McpTest(unittest.TestCase):
         self.assertEqual(o["sessies"]["A"][0]["oefening"], "Plank")
         self.assertEqual(self.tool("trainingen")["sessies"][0]["oefeningen"][0]["gedaan"], 3)
 
+    def test_extra_cards_named_after_v70_unnamed_before(self):
+        put(self.db, {"updatedAt": 1, "plan": {}, "cardLog": [D(2), D(1), D(0)],
+                      "cardEx": [{"date": D(1), "n": "Plank"}, {"date": D(0), "n": "Squats"}]})
+        ex = self.tool("trainingen")["extra_kaarten"]
+        self.assertEqual([(x["datum"], x["oefening"]) for x in ex], [(D(2), None), (D(1), "Plank"), (D(0), "Squats")])
+
     def test_database_is_never_written(self):
         put(self.db, {"updatedAt": 1, "plan": {}})
         with self.assertRaises(sqlite3.OperationalError):

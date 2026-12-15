@@ -38,7 +38,7 @@ TOOLS = [
     {
         "name": "trainingen",
         "description": "Gedane sessies per datum: sessie A/B, rondes totaal, per oefening rondes gedaan "
-        "van gepland. Plus de datums van extra kaarten (tussendoor-oefeningen).",
+        "van gepland. Plus de extra kaarten (tussendoor-oefeningen, één ronde per kaart) met datum en oefening.",
         "inputSchema": RANGE,
     },
     {
@@ -138,7 +138,12 @@ def trainingen(s, args, meta):
     out = [{"datum": x["date"], "sessie": x.get("type"), "rondes": x.get("sets"),
             "oefeningen": [{"oefening": e.get("n"), "gedaan": e.get("d"), "gepland": e.get("s")} for e in x.get("ex") or []]}
            for x in s.get("sessions") or [] if within(x.get("date"), van, tot)]
-    extra = [d for d in s.get("cardLog") or [] if within(d, van, tot)]
+    # cardEx (sinds v70) zegt welke oefening; oudere kaarten hebben alleen een datum in cardLog
+    extra = [{"datum": x["date"], "oefening": x.get("n")} for x in s.get("cardEx") or [] if within(x.get("date"), van, tot)]
+    named = sum(1 for x in s.get("cardEx") or [])
+    extra += [{"datum": d, "oefening": None} for d in (s.get("cardLog") or [])[:max(0, len(s.get("cardLog") or []) - named)]
+              if within(d, van, tot)]
+    extra.sort(key=lambda x: x["datum"])
     return {"van": van, "tot": tot, "sessies": out, "extra_kaarten": extra}
 
 
