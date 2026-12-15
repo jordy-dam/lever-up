@@ -81,6 +81,20 @@ class SyncTest(unittest.TestCase):
         self.assertEqual(h["Access-Control-Allow-Origin"], APP)
         self.assertIn("X-Lever-Up", h["Access-Control-Allow-Headers"])
 
+    def test_browser_on_pi_address_goes_to_app(self):
+        # Wie het Pi-adres opent, krijgt de app en geen JSON-foutmelding.
+        class NoRedirect(urllib.request.HTTPRedirectHandler):
+            def redirect_request(self, *a, **k):
+                return None
+        opener = urllib.request.build_opener(NoRedirect)
+        for path in ("/", "/lever-up.html"):
+            try:
+                opener.open(self.base + path)
+                self.fail("geen redirect")
+            except urllib.error.HTTPError as e:
+                self.assertEqual(e.code, 302)
+                self.assertEqual(e.headers["Location"], server.APP_URL)
+
     def test_rejects_garbage(self):
         self.assertEqual(self.req("PUT", "/api/state", {"updatedAt": 1})[0], 400)
         self.assertEqual(self.req("PUT", "/api/state", {"plan": {}})[0], 400)

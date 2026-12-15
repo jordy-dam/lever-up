@@ -28,6 +28,7 @@ ORIGINS = set(
     ).split(",")
     if o.strip()
 )
+APP_URL = os.environ.get("APP_URL", "https://jordy-dam.github.io/lever-up/lever-up.html")
 MAX_BODY = 2 * 1024 * 1024
 HEADER = "X-Lever-Up"
 
@@ -102,6 +103,13 @@ def make_handler(db):
                     return self._send(403, {"error": "forbidden"})
                 ts, js = latest(db)
                 return self._send(200, raw=js) if js else self._send(204)
+            if not self.path.startswith("/api/"):
+                # wie het Pi-adres in de browser opent, wil de app: die staat op GitHub Pages
+                self.send_response(302)
+                self.send_header("Location", APP_URL)
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
             self._send(404, {"error": "not found"})
 
         def do_PUT(self):
