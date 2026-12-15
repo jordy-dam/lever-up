@@ -162,6 +162,10 @@ svg text{font-family:var(--body);fill:var(--muted);font-size:10px}
 .rankbox h2{margin:2px 0 6px}
 .rbar{height:8px;border-radius:99px;background:var(--tint);overflow:hidden;margin:8px 0 6px}
 .rbar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.rsegs{display:flex;gap:6px;margin:6px 0 4px}
+.rsegs span{flex:1;height:8px;border-radius:99px;background:var(--tint);overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)}
+.rsegs span.cur{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.rsegs i{display:block;height:100%;background:var(--accent);border-radius:99px}
 .streak{display:flex;align-items:center;gap:14px}
 .streak .fl{width:44px;height:44px;color:var(--accent);flex:none}
 .streak .nr{font-family:var(--display);font-weight:700;font-size:32px;line-height:1}
@@ -1069,7 +1073,7 @@ function viewRun(){
   var plan=pos.plan,e=pos.e,rs=remainingSets(plan,S.draft),timed=isTimed(e);
   var h='<div class="run"><div class="runtop"><button class="ib x" data-act="runstop" aria-label="Sessie pauzeren"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'+
     '<div class="runmeta"><b>Oefening '+(pos.i+1)+' van '+plan.length+'</b><span>Ronde '+(pos.k+1)+' van '+e.sets+'</span></div><span style="width:48px"></span></div>'+
-    '<div class="rbar" role="img" aria-label="'+rs.done+' van '+rs.total+' rondes gedaan"><i style="width:'+Math.round(rs.done/rs.total*100)+'%"></i></div>';
+    '<div class="rsegs" role="img" aria-label="'+rs.done+' van '+rs.total+' rondes gedaan">'+plan.map(function(x,j){var dd=((S.draft&&S.draft.done&&S.draft.done[j])||[]).filter(Boolean).length;return '<span'+(j===pos.i?' class="cur"':'')+'><i style="width:'+Math.round(dd/x.sets*100)+'%"></i></span>';}).join('')+'</div>';
   if(runPhase==="rest"){
     var left=Math.max(0,Math.ceil((runRest.end-Date.now())/1000)),off=(326.7*(1-left/runRest.total)).toFixed(1);
     h+='<div class="restwrap"><div class="hero" aria-hidden="true"><div class="heroin restpic"><img src="assets/lev/pose-'+runRest.pose+'.webp" alt="" onerror="this.onerror=null;this.src=\'assets/lev/avatar.webp\'"></div></div>'+
