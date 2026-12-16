@@ -78,6 +78,8 @@ label{display:block;font-weight:600;margin:12px 0 6px}
 @keyframes xfade{0%,40%{opacity:0}55%,90%{opacity:1}100%{opacity:0}}
 .clock{font-family:var(--display);font-weight:800;font-size:36px;font-variant-numeric:tabular-nums;text-align:center;margin:8px 0 12px}
 .clock span{color:var(--muted)}
+.held{opacity:.5}
+.heldnote{margin:-6px 0 8px;text-align:center;color:var(--muted);font-size:15px;font-weight:600}
 .facts{display:grid;grid-template-columns:.65fr 1.35fr;gap:12px;align-items:center}
 .facts dl{margin:0}
 .facts dt{font-size:13px;color:var(--muted);font-weight:600}
@@ -265,6 +267,7 @@ h1,h2,h3,.btn,.chip,.clock,.kc-name,.big,.sess b,.facts dd,.nr,.kc-amt,.ex-head 
 .nextup b{color:var(--ink);font-weight:600}
 .runact{margin-top:auto;padding:20px 0 calc(12px + env(safe-area-inset-bottom,0px));width:100%;display:flex;flex-direction:column;gap:6px;position:sticky;bottom:0;z-index:2;background:linear-gradient(to top,var(--bg) 84%,transparent)}
 .runact .row{gap:10px}
+.runact .row .btn{padding:0 12px;white-space:nowrap}
 .runact .btn{min-height:64px;font-size:20px}
 .runrow{display:flex;gap:10px}
 .runrow>*{min-height:64px}
@@ -699,7 +702,7 @@ function piPush(delay){
     }).catch(function(){piStat={s:"off",at:Date.now()};});
   },delay==null?4000:delay);
 }
-document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")piPull();else if(piTimer)piPush(0);});
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&running){wakeOn();audio();}if(document.visibilityState==="visible")piPull();else if(piTimer)piPush(0);});
 function initDb(){
   if(DEMO)return;
   if(!window.claude||!window.claude.use) return;
@@ -838,11 +841,13 @@ function confetti(){
 
 /* ================= geleide sessie ================= */
 var REST_LINES=["Adem in, adem uit. Zwaartekracht wacht wel.","Schouders los. Straks weer aan.","Pak even wat water, kampioen.","Goed bezig, maatje.","Even rust is ook training.","Je doet het netjes. Echt waar."];
-var REST_POSES=["tired","water","stretch"],restPoseN=Math.floor(Math.random()*3),runRest={end:0,total:90,iv:0,quote:"",pose:"tired"},runT={iv:0,state:"idle",t0:0,wl:null},runLast=null;
+var REST_POSES=["tired","water","stretch"],restPoseN=Math.floor(Math.random()*3),runRest={end:0,total:90,iv:0,quote:"",pose:"tired",paused:false,left:0,lastN:-1},runT={iv:0,state:"idle",t0:0,el:0,lastN:-1,wl:null,wq:false},runLast=null;
 function cfg(){return S.settings||(S.settings={rest:90});}
 function goalSessions(){return +cfg().goal||3;}
 function vib(pat){try{if(cfg().haptics===false)return;if(navigator.vibrate)navigator.vibrate(pat||[200,100,200]);}catch(e){}}
 function restSecs(){return +cfg().rest||90;}
+var PREP_OPTS=[3,5,10];
+function prepSecs(){return +cfg().prep||5;}
 /* avatars van de gebruiker (Lev blijft de trainer); plaatjes assets/avatars/<id>.webp, tot dan een getekende plaatshouder */
 var AVATARS=[
  {id:"a1",skin:"#f0c8a8",hair:"#5a3a24",long:0},{id:"a2",skin:"#8a5a3c",hair:"#1b1210",long:0},{id:"a3",skin:"#e9c58f",hair:"#141414",long:0},
@@ -936,9 +941,14 @@ function runPos(){
   return null;
 }
 function stopRunTimers(){
-  clearInterval(runRest.iv);clearInterval(runT.iv);runRest.iv=0;runT.iv=0;runT.state="idle";
-  try{if(runT.wl){runT.wl.release();runT.wl=null;}}catch(e){}
+  clearInterval(runRest.iv);clearInterval(runT.iv);runRest.iv=0;runT.iv=0;runT.state="idle";runT.el=0;runRest.paused=false;
 }
+/* scherm blijft aan zolang de sessie loopt, ook tijdens de rust: anders valt het aftellen stil */
+function wakeOn(){
+  try{if(runT.wl||runT.wq||!navigator.wakeLock)return;runT.wq=true;
+    navigator.wakeLock.request("screen").then(function(l){runT.wq=false;if(!running){l.release();return;}runT.wl=l;l.addEventListener("release",function(){if(runT.wl===l)runT.wl=null;});}).catch(function(){runT.wq=false;});}catch(e){runT.wq=false;}
+}
+function wakeOff(){try{if(runT.wl){var l=runT.wl;runT.wl=null;l.release();}}catch(e){}}
 /* groeien per oefening (DECISIONS.md 2026-12-15): twee volledige sessies op dezelfde hoeveelheid,
    dan stelt Lev meer voor; bovenaan het bereik volgt de beheersvraag en daarna de zwaardere variant */
 var NEXTV={p1b:"p1a",p1a:"p2a",p2a:"p3a",l1a:"l2a",l2a:"l3a",c1b:"c2a",c2a:"c3b",t1a:"t2a",t2a:"t3b",t1b:"t2b",t2b:"t3a"};
@@ -1001,7 +1011,7 @@ function finishSession(){
   var t=curType(),count=0;
   if(S.draft)Object.keys(S.draft.done).forEach(function(k){S.draft.done[k].forEach(function(x){if(x)count++;});});
   if(!count){toast("Tik eerst minstens één ronde aan");return;}
-  stopRunTimers();running=false;
+  stopRunTimers();running=false;wakeOff();
   var plan=S.plan[t]||[],exlog=[];
   plan.forEach(function(e,i){if(S.draft.skip&&S.draft.skip[i])return;var dn=(S.draft.done[i]||[]).filter(Boolean).length;if(dn>0)exlog.push({n:e.n,d:dn,s:e.sets,r:e.reps});});
   var rankBefore=rankName();S.sessions.push({date:today(),type:t,sets:count,ex:exlog});S.draft=null;
@@ -1017,25 +1027,27 @@ function runStart(){
   if(!runPos()){finishSession();return;}
   running=true;runPhase="work";runT.state="idle";
   try{history.pushState({lu:"r"},"");}catch(e){}
-  render();window.scrollTo(0,0);autoStartTimed();
+  wakeOn();render();window.scrollTo(0,0);autoStartTimed();
 }
-function runExit(){stopRunTimers();running=false;if(history.state&&history.state.lu==="r"){try{history.replaceState(null,"");}catch(e){}}}
-function autoStartTimed(){var pos=runPos();if(running&&runPhase==="work"&&pos&&isTimed(pos.e))startPrep();}
+function runExit(){stopRunTimers();running=false;wakeOff();if(history.state&&history.state.lu==="r"){try{history.replaceState(null,"");}catch(e){}}}
+function autoStartTimed(){var pos=runPos();if(running&&runPhase==="work"&&cfg().auto!==false&&pos&&isTimed(pos.e))startPrep();}
+/* aftellen voor de start: de laatste drie tellen een kort piepje, dan een lange toon */
 function startPrep(){
-  var pos=runPos();if(!pos)return;clearInterval(runT.iv);audio();runT.state="prep";var n=3;render();setPrepText(n);
-  runT.iv=setInterval(function(){n--;if(n<=0){clearInterval(runT.iv);runT.iv=0;startHold();}else setPrepText(n);},1000);
+  var pos=runPos();if(!pos)return;clearInterval(runT.iv);audio();wakeOn();runT.state="prep";runT.el=0;var n=prepSecs();render();setPrepText(n);if(n<=3)tick();
+  runT.iv=setInterval(function(){n--;if(n<=0){clearInterval(runT.iv);runT.iv=0;startHold();}else{setPrepText(n);if(n<=3)tick();}},1000);
 }
 function setPrepText(n){var el=document.getElementById("rclock");if(el)el.textContent="Klaar? "+n;}
-function startHold(){
+function startHold(resume){
   var pos=runPos();if(!pos)return;var secs=parseInt(pos.e.reps,10);
-  runT.state="run";runT.t0=Date.now();beep(1);render();
-  try{if(navigator.wakeLock)navigator.wakeLock.request("screen").then(function(l){runT.wl=l;}).catch(function(){});}catch(e){}
+  audio();runT.state="run";runT.t0=Date.now()-(resume?runT.el:0);runT.lastN=-1;if(!resume)goTone();render();wakeOn();
   runT.iv=setInterval(function(){
     var n=Math.min(secs,Math.floor((Date.now()-runT.t0)/1000)),el=document.getElementById("rclock");
     if(el&&el.firstChild)el.firstChild.nodeValue=fmt(n)+" ";
+    if(n!==runT.lastN){runT.lastN=n;if(secs-n>0&&secs-n<=3)tick();}
     if(n>=secs){clearInterval(runT.iv);runT.iv=0;vib();beep(3);completeRound();}
   },250);
 }
+function pauseHold(){if(runT.state!=="run")return;clearInterval(runT.iv);runT.iv=0;runT.el=Date.now()-runT.t0;runT.state="paused";render();}
 function completeRound(){
   var pos=runPos();if(!pos)return;ensureDraft(pos.type);
   var a=S.draft.done[pos.i]||[];a[pos.k]=true;S.draft.done[pos.i]=a;runLast={i:pos.i,k:pos.k};save();
@@ -1044,17 +1056,25 @@ function completeRound(){
   startRunRest();
 }
 function startRunRest(){
-  audio();stopRunTimers();runPhase="rest";runRest.total=restSecs();runRest.end=Date.now()+runRest.total*1000;runRest.quote=pick(REST_LINES);runRest.pose=REST_POSES[restPoseN++%REST_POSES.length];
-  render();window.scrollTo(0,0);runRest.iv=setInterval(tickRest,250);
+  audio();stopRunTimers();runPhase="rest";runRest.total=restSecs();runRest.end=Date.now()+runRest.total*1000;runRest.paused=false;runRest.lastN=-1;runRest.quote=pick(REST_LINES);runRest.pose=REST_POSES[restPoseN++%REST_POSES.length];
+  wakeOn();render();window.scrollTo(0,0);runRest.iv=setInterval(tickRest,250);
+}
+function restLeft(){return Math.max(0,Math.ceil((runRest.paused?runRest.left:runRest.end-Date.now())/1000));}
+function pauseRest(){
+  if(runRest.paused){runRest.paused=false;runRest.end=Date.now()+runRest.left;audio();clearInterval(runRest.iv);runRest.iv=setInterval(tickRest,250);}
+  else{runRest.left=Math.max(0,runRest.end-Date.now());runRest.paused=true;clearInterval(runRest.iv);runRest.iv=0;}
+  render();
 }
 function tickRest(){
-  var left=Math.max(0,Math.ceil((runRest.end-Date.now())/1000)),n=document.getElementById("rnum"),r=document.getElementById("rring");
+  var left=restLeft(),n=document.getElementById("rnum"),r=document.getElementById("rring");
   if(n){n.textContent=fmt(left);n.setAttribute("aria-label","Rust, nog "+left+" seconden");}
   if(r)r.style.width=(100*left/runRest.total).toFixed(1)+"%";
+  if(runRest.paused)return;
+  if(left!==runRest.lastN){runRest.lastN=left;if(left>0&&left<=3)tick();}
   if(left<=0)endRest(true);
 }
 function endRest(auto){
-  clearInterval(runRest.iv);runRest.iv=0;
+  clearInterval(runRest.iv);runRest.iv=0;runRest.paused=false;
   if(auto){vib();beep(2);}
   runPhase="work";runT.state="idle";render();window.scrollTo(0,0);autoStartTimed();
 }
@@ -1079,13 +1099,13 @@ function viewRun(){
     '<div class="runmeta"><b>Oefening '+(pos.i+1)+' van '+plan.length+'</b><span>Ronde '+(pos.k+1)+' van '+e.sets+'</span></div><span style="width:48px"></span></div>'+
     '<div class="rsegs" role="img" aria-label="'+rs.done+' van '+rs.total+' rondes gedaan">'+plan.map(function(x,j){var dd=((S.draft&&S.draft.done&&S.draft.done[j])||[]).filter(Boolean).length;return '<span'+(j===pos.i?' class="cur"':'')+'><i style="width:'+Math.round(dd/x.sets*100)+'%"></i></span>';}).join('')+'</div>';
   if(runPhase==="rest"){
-    var left=Math.max(0,Math.ceil((runRest.end-Date.now())/1000)),off=(326.7*(1-left/runRest.total)).toFixed(1);
+    var left=restLeft(),off=(326.7*(1-left/runRest.total)).toFixed(1);
     h+='<div class="restwrap"><div class="hero" aria-hidden="true"><div class="heroin restpic"><img src="assets/lev/pose-'+runRest.pose+'.webp" alt="" onerror="this.onerror=null;this.src=\'assets/lev/avatar.webp\'"></div></div>'+
       '<div class="drain" role="img" aria-label="Rust loopt af"><i id="rring" style="width:'+(100*left/runRest.total).toFixed(1)+'%"></i></div>'+
-      '<div class="restnum" id="rnum" role="timer" aria-label="Rust, nog '+left+' seconden">'+fmt(left)+'</div>'+
+      '<div class="restnum'+(runRest.paused?' held':'')+'" id="rnum" role="timer" aria-label="Rust, nog '+left+' seconden">'+fmt(left)+'</div>'+
       '<p class="restq">&ldquo;'+esc(runRest.quote)+'&rdquo;</p>'+
       '<p class="nextup">Straks: <b>'+esc(e.n)+'</b>, ronde '+(pos.k+1)+' van '+e.sets+'</p>'+
-      '<div class="runact"><div class="row"><button class="btn ghost" data-act="radd30">+30 sec</button><button class="btn" style="flex:1" data-act="rnext">Overslaan</button></div>'+
+      '<div class="runact"><div class="row"><button class="btn ghost" data-act="rpauserest">'+(runRest.paused?'Verder':'Pauze')+'</button><button class="btn ghost" data-act="radd30">+30 sec</button><button class="btn" style="flex:1" data-act="rnext" aria-label="Rust overslaan en starten">Starten</button></div>'+
       (runLast?'<div class="row2"><button class="btn2" data-act="rundo">Ronde niet gedaan?</button></div>':'')+'</div></div>';
     return h+'</div>';
   }
@@ -1093,15 +1113,17 @@ function viewRun(){
   h+='<div class="workbox">'+exImg(e.n)+'<h2 class="wname">'+esc(e.n)+'</h2>'+(mu?'<p class="muscles">'+mu[0].map(function(k){return MLABEL[k];}).join(" &middot; ")+'</p>':'');
   if(timed){
     var secs=parseInt(e.reps,10);
-    h+='<div class="clock" id="rclock" role="timer" aria-live="off">'+(runT.state==="prep"?'Klaar? 3':'00:00 <span>/ '+fmt(secs)+'</span>')+'</div>';
+    var en=Math.min(secs,Math.floor((runT.state==="run"?Date.now()-runT.t0:runT.state==="paused"?runT.el:0)/1000));
+    h+='<div class="clock'+(runT.state==="paused"?' held':'')+'" id="rclock" role="timer" aria-live="off">'+(runT.state==="prep"?'Klaar? '+prepSecs():fmt(en)+' <span>/ '+fmt(secs)+'</span>')+'</div>'+(runT.state==="paused"?'<p class="heldnote">Gepauzeerd</p>':'');
   }else h+='<div class="amount"><b>'+esc(e.reps)+'</b><span>reps'+(e.per?' per '+e.per:'')+'</span></div>';
   var nxt=null;if(pos.k===e.sets-1){for(var j=pos.i+1;j<plan.length;j++){if(!(S.draft.skip&&S.draft.skip[j])){nxt=plan[j];break;}}}
   h+='<p class="nextup">'+(nxt?'Straks: <b>'+esc(nxt.n)+'</b>':(pos.k===e.sets-1?'Dit is de laatste ronde':''))+'</p>';
   var lt=lastTime(e.n);if(lt&&pos.k===0)h+='<p class="prev">'+lt+'</p>';
   h+=levCue(e.n);
   /* overslaan en klaar naast elkaar: duim rechts op de hoofdknop */
-  h+='<div class="runact"><div class="runrow"><button class="btn2" data-act="rskip" aria-label="Oefening overslaan">Overslaan</button>';
-  if(timed)h+=(runT.state==="idle"?'<button class="btn" data-act="rstart">Start</button>':'<button class="btn ghost" data-act="rstart">Stop</button>');
+  var st=timed?runT.state:"idle";
+  h+='<div class="runact"><div class="runrow">'+(st==="run"?'':'<button class="btn2" data-act="rskip" aria-label="Oefening overslaan">Sla over</button>')+(st==="run"||st==="paused"?'<button class="btn2" data-act="rredo" aria-label="Ronde opnieuw starten">Opnieuw</button>':'');
+  if(timed)h+=(st==="idle"?'<button class="btn" data-act="rstart">Start</button>':st==="prep"?'<button class="btn ghost" data-act="rstart">Stop</button>':st==="run"?'<button class="btn ghost" data-act="rpause">Pauze</button>':'<button class="btn" data-act="rpause">Verder</button>');
   else h+='<button class="btn" data-act="rdone">Ronde klaar</button>';
   h+='</div></div></div></div>';
   return h;
@@ -1263,7 +1285,10 @@ function viewDetail(e,type){
   return h;
 }
 var ac=null;
-function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();}catch(e){}return ac;}
+function audio(){try{if(navigator.audioSession)navigator.audioSession.type=cfg().loud?"playback":"auto";}catch(e){}try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=="running")ac.resume();}catch(e){}return ac;}
+function tone(f,d,v){var c=ac;if(!c||cfg().sound===false)return;try{var o=c.createOscillator(),g=c.createGain(),t=c.currentTime;o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v||.35,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.02);}catch(e){}}
+function tick(){tone(660,.12,.3);}
+function goTone(){tone(1047,.55,.4);}
 function beep(n){var c=ac;if(!c||cfg().sound===false)return;for(var i=0;i<(n||2);i++){try{var o=c.createOscillator(),g=c.createGain(),t=c.currentTime+i*.28;o.type="sine";o.frequency.value=880;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.2);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.22);}catch(e){}}}
 var tmr={iv:0,wl:null};
 function stopTimer(){clearInterval(tmr.iv);tmr.iv=0;try{if(tmr.wl){tmr.wl.release();tmr.wl=null;}}catch(e){}}
@@ -1574,7 +1599,10 @@ function viewProfile(){
     setRow("Rust tussen rondes",stepper("rest","Rust",restSecs()<120?restSecs()+" s":(restSecs()/60)+" min"))+
     setRow("Weekdoel",stepper("goal","Weekdoel",goalSessions()),"sessies per week")+
     '<div class="setcol"><b>Trainingsdagen</b><div class="dayrow" role="group" aria-label="Trainingsdagen">'+[1,2,3,4,5,6,0].map(function(n){return '<button data-act="cfgday" data-v="'+n+'" aria-pressed="'+(trainDays().indexOf(n)>-1)+'">'+DAYN[n]+'</button>';}).join("")+'</div></div>'+
+    setRow("Aftellen voor de start",stepper("prep","Aftellen",prepSecs()+" s"),"met piepjes op 3, 2, 1")+
+    setRow("Tijdsoefening start zelf",toggle("auto",cfg().auto!==false,"Tijdsoefening start zelf"),"uit: je tikt zelf op Start")+
     setRow("Geluid",toggle("sound",cfg().sound!==false,"Geluid"))+
+    (navigator.audioSession?setRow("Ook als de telefoon op stil staat",toggle("loud",!!cfg().loud,"Geluid ook op stil"),"kan je muziek onderbreken"):"")+
     setRow("Trillen",toggle("haptics",cfg().haptics!==false,"Trillen"))+
     '<div class="setcol" style="margin-top:4px"><b>Uitrusting</b><small class="muted" style="display:block;margin-top:2px">Parallettes, vloer, muur en bank heb je altijd. Oefeningen die meer vragen, kiest de app alleen als je het hier aanzet.</small></div>'+
     setRow("Optrekstang",toggle("bar",!!cfg().bar,"Optrekstang"))+
@@ -1637,10 +1665,12 @@ document.getElementById("app").addEventListener("click",function(ev){
   if(act==="obav"){var ni=document.getElementById("obname");S.profile=S.profile||{};if(ni)S.profile.name=ni.value.trim().slice(0,20);S.profile.avatar=v;save();render();return;}
   if(act==="cfgstep"){var sk=b.getAttribute("data-k"),sd=+b.getAttribute("data-d"),c3=cfg();
     if(sk==="rest"){var ri=REST_OPTS.indexOf(restSecs());if(ri<0)ri=2;c3.rest=REST_OPTS[Math.min(REST_OPTS.length-1,Math.max(0,ri+sd))];}
+    else if(sk==="prep"){var pi2=PREP_OPTS.indexOf(prepSecs());if(pi2<0)pi2=1;c3.prep=PREP_OPTS[Math.min(PREP_OPTS.length-1,Math.max(0,pi2+sd))];}
     else c3.goal=Math.min(5,Math.max(2,goalSessions()+sd));
     save();render();return;}
   if(act==="cfg"){var ck=b.getAttribute("data-k"),c2=cfg(),nv2=v;
     if(ck==="rest"||ck==="goal")c2[ck]=+nv2;else c2[ck]=(nv2==="on");
+    if((ck==="sound"||ck==="loud")&&c2.sound!==false){audio();goTone();}
     if(ck==="bar"||ck==="rings"){var gp2=pathById(S.goal);if(gp2&&S.program===gp2.n&&!(S.draft&&Object.keys(S.draft.done).length)){applyPath(gp2);toast("Je sessies zijn aangepast aan je uitrusting");}}
     save();render();return;}
   if(act==="export"){
@@ -1664,7 +1694,7 @@ document.getElementById("app").addEventListener("click",function(ev){
   if(act==="retrain"){
     if(!retrainArmed){retrainArmed=true;render();setTimeout(function(){if(retrainArmed){retrainArmed=false;if(tab==="profile")render();}},4000);return;}
     /* training opnieuw: eten, gewicht, profiel en instellingen blijven; daarna de keuze van doel of programma */
-    var prev2=JSON.stringify(S),d0=defaults();retrainArmed=false;stopRunTimers();running=false;
+    var prev2=JSON.stringify(S),d0=defaults();retrainArmed=false;stopRunTimers();running=false;wakeOff();
     ["goal","plan","sessions","cards","draft","skills","skillAsk","badges"].forEach(function(k){S[k]=d0[k];});delete S.growAsk;delete S.phaseAsk;
     delete S.program;delete S.cardLog;delete S.cardEx;S.onboarded=false;obStep=3;tab="today";detail=null;save();render();window.scrollTo(0,0);
     toast("Training gewist",function(){S=JSON.parse(prev2);save();render();});return;}
@@ -1677,7 +1707,10 @@ document.getElementById("app").addEventListener("click",function(ev){
   if(act==="rdone"){completeRound();return;}
   if(act==="rstart"){if(runT.state==="idle"){startPrep();}else{clearInterval(runT.iv);runT.iv=0;runT.state="idle";render();}return;}
   if(act==="rskip"){var ps=runPos();if(!ps)return;ensureDraft(ps.type);if(!S.draft.skip)S.draft.skip={};S.draft.skip[ps.i]=true;save();stopRunTimers();runPhase="work";if(!runPos()){var any=false;Object.keys(S.draft.done).forEach(function(k){S.draft.done[k].forEach(function(x){if(x)any=true;});});if(any){finishSession();}else{runExit();render();}return;}render();window.scrollTo(0,0);autoStartTimed();return;}
-  if(act==="radd30"){runRest.end+=30000;runRest.total+=30;tickRest();return;}
+  if(act==="rpause"){if(runT.state==="run")pauseHold();else if(runT.state==="paused")startHold(true);return;}
+  if(act==="rredo"){startPrep();return;}
+  if(act==="rpauserest"){pauseRest();return;}
+  if(act==="radd30"){if(runRest.paused)runRest.left+=30000;else runRest.end+=30000;runRest.total+=30;tickRest();return;}
   if(act==="rnext"){endRest(false);return;}
   if(act==="rundo"){if(runLast&&S.draft&&S.draft.done[runLast.i]){S.draft.done[runLast.i][runLast.k]=false;save();}stopRunTimers();runPhase="work";runLast=null;render();window.scrollTo(0,0);autoStartTimed();return;}
   if(act==="obnext"){var p4=pathById(S.goal);if(obStep===4&&p4){applyPath(p4);}obStep++;render();window.scrollTo(0,0);return;}
