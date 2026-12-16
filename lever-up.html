@@ -1578,6 +1578,8 @@ function weightBody(){
   return h+chart(pts,si);
 }
 
+/* zichtbaar onderaan Profiel; gelijk houden met VERSION in sw.js */
+var APP_V="v84";
 var REST_OPTS=[30,60,90,120,180];
 function stepper(key,label,sub){
   return '<div class="stp"><button class="ib" data-act="cfgstep" data-k="'+key+'" data-d="-1" aria-label="Minder">&minus;</button><span class="stpv" aria-label="'+label+'">'+sub+'</span><button class="ib" data-act="cfgstep" data-k="'+key+'" data-d="1" aria-label="Meer">+</button></div>';
@@ -1615,7 +1617,7 @@ function viewProfile(){
     '<button class="btn ghost full" data-act="importpick">Back-up terugzetten</button><input id="impfile" type="file" accept="application/json,.json" hidden>'+
     '<div style="height:8px"></div><button class="btn ghost full" data-act="retrain">'+(retrainArmed?'Zeker weten? Tik nogmaals':'Training opnieuw beginnen')+'</button><p class="muted" style="font-size:14px;margin:8px 0 0">Wist programma, doel, sessies, vaardigheden en kaarten. Eten, gewicht en instellingen blijven.</p>'+
     '<button class="linkbtn" data-act="wipe" style="color:#ffb4a8">'+(wipeArmed?'Zeker weten? Tik nogmaals om alles te wissen':'Alles wissen')+'</button>');
-  h+='<p class="muted" style="text-align:center;font-size:13px;margin:16px 0">Lever-up &middot; Lev traint met je mee</p>';
+  h+='<p class="muted" style="text-align:center;font-size:13px;margin:16px 0">Lever-up '+APP_V+' &middot; Lev traint met je mee</p>';
   return h;
 }
 function render(){
