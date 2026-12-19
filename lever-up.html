@@ -283,6 +283,26 @@ h1,h2,h3,.btn,.chip,.clock,.kc-name,.big,.sess b,.facts dd,.nr,.kc-amt,.ex-head 
 @keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
 .restnum{font-family:var(--display);font-size:44px;font-weight:var(--dw);font-variant-numeric:tabular-nums;line-height:1}
 .restq{color:var(--muted);font-style:italic;max-width:300px;margin:0}
+.warmwrap{justify-content:center;gap:18px}
+.warmwrap .wname{font-size:30px}
+.warmc{color:var(--muted);font-size:17px;line-height:1.45;max-width:320px;margin:0;min-height:74px}
+.warmwrap .restnum{font-size:64px}
+.mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.mgrid label{display:block;margin:0 0 6px;font-size:14px;color:var(--muted)}
+.mgrid input{width:100%;min-width:0}
+.mfig{position:relative;display:grid;grid-template-columns:170px 1fr;column-gap:32px;height:228px;margin:22px 0 14px}
+.mfig .mview{width:170px;height:228px}
+.mfig svg{position:absolute;left:0;top:0;fill:none;stroke:var(--accent);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.mfig circle{fill:var(--accent);stroke:none}
+.mlabs{display:grid;grid-template-rows:repeat(3,76px);min-width:0}
+.mlabs div{display:flex;flex-direction:column;justify-content:center;min-width:0}
+.mlabs span{color:var(--muted);font-size:13px}
+.mlabs b{font-family:var(--display);font-weight:700;font-size:24px;line-height:1.1}
+.mlabs em{font-style:normal;font-family:var(--body);font-weight:500;font-size:13px;color:var(--muted)}
+.mlabs small{color:var(--muted);font-size:12px;white-space:nowrap}
+.mrow{display:flex;align-items:center;gap:10px;min-height:48px;border-top:1px solid var(--line);font-size:15px}
+.mrow time{color:var(--muted);flex:none;width:64px}
+.mrow p{flex:1;margin:0;min-width:0}
 .onb{display:flex;flex-direction:column;gap:16px;min-height:calc(100vh - 28px);justify-content:center;text-align:center;padding:12px 0 24px}
 .onb h1{font-size:28px}
 .obtop{position:fixed;left:50%;transform:translateX(-50%);top:0;padding:calc(10px + env(safe-area-inset-top,0px)) 0 14px;width:min(calc(var(--w) - 28px),calc(100% - 28px));display:flex;align-items:center;gap:14px;z-index:4;background:linear-gradient(var(--bg) 70%,transparent)}
@@ -611,13 +631,13 @@ function defaults(){
       A:[{n:"Parallette push-ups",sets:3,reps:"8"},{n:"Ring rows",sets:3,reps:"8"},{n:"Pike push-ups",sets:3,reps:"6"},{n:"Hollow hold",sets:3,reps:"20s"}],
       B:[{n:"Ring rows, voeten verhoogd",sets:3,reps:"8"},{n:"Split squats",sets:3,reps:"8"},{n:"Tuck L-sit op parallettes",sets:3,reps:"10s"},{n:"Dead bug",sets:3,reps:"10"}]
     },
-    sessions:[], weights:[], meals:[], cards:{}, draft:null,
+    sessions:[], weights:[], measures:[], meals:[], cards:{}, draft:null,
     profile:{name:""}, settings:{rest:90}, skills:{}, skillAsk:{}, badges:{}, onboarded:false
   };
 }
 
 /* ================= state + persistence ================= */
-var S=load(), tab="today", drawn=null, drawLevel=1, detail=null, wrap=null, wSel=null, profOpen={weight:false,tips:false,settings:false,data:false}, avatarOpen=false, skillsOpen=false, treeOpen=false, treeChoose=false, milesOpen=false, wipeArmed=false, retrainArmed=false, running=false, runPhase="work", obStep=1, bld=null, bldName="", bldNameTouched=false, bldType="A", bldLib=false, bldSuit="push", bldProg=-1;
+var S=load(), tab="today", drawn=null, drawLevel=1, detail=null, wrap=null, wSel=null, profOpen={weight:false,meas:false,tips:false,settings:false,data:false}, avatarOpen=false, skillsOpen=false, treeOpen=false, treeChoose=false, milesOpen=false, wipeArmed=false, retrainArmed=false, running=false, runPhase="work", obStep=1, bld=null, bldName="", bldNameTouched=false, bldType="A", bldLib=false, bldSuit="push", bldProg=-1;
 var dbRef=null, saveTimer=null;
 /* ?demo toont voorbeeldgegevens, zonder iets op te slaan; ?demo=levelup toont ook het Level up-scherm */
 var DEMO=/[?&]demo/.test(location.search);
@@ -625,6 +645,7 @@ if(DEMO){
   var dd=function(n){var t=new Date();t.setDate(t.getDate()-n);return ymd(t);};
   S=defaults();S.onboarded=!/[?&]onboard/.test(location.search);S.profile.name="Jordy";var rq=/[?&]rest=(\d+)/.exec(location.search);if(rq)S.settings.rest=+rq[1];
   S.weights=[[35,82.6],[34,82.4],[28,82.1],[27,82.0],[21,81.7],[20,81.8],[14,81.3],[13,81.4],[7,81.0],[6,80.9],[0,80.6]].map(function(w){return {date:dd(w[0]),kg:w[1]};});
+  S.measures=[{date:dd(35),taille:91,borst:101,arm:33.5},{date:dd(21),taille:90,arm:34},{date:dd(7),taille:89,borst:101.5,arm:34}];
   S.sessions=[35,31,28,24,21,17,14,10,7,3,1,0].map(function(n,i){return {date:dd(n),type:i%2?"B":"A",sets:9};});
   S.cards={p1a:2,p2b:1,t1a:1,c1b:3,l1a:1,p3a:1,t2a:1,l2b:1};
   S.skills={p1a:"beheerst",p1b:"beheerst",t1a:"beheerst",t1b:"beheerst",c1a:"beheerst",c1b:"beheerst",l1a:"bezig",p2a:"bezig"};
@@ -634,7 +655,7 @@ if(DEMO){
 
 function load(){
   try{var r=localStorage.getItem(KEY); if(r){var o=JSON.parse(r); if(o&&o.plan){
-    if(!o.profile)o.profile={name:""};if(!o.settings)o.settings={rest:90};if(!o.skills)o.skills={};if(!o.skillAsk)o.skillAsk={};if(!o.badges)o.badges={};if(!o.meals)o.meals=[];
+    if(!o.profile)o.profile={name:""};if(!o.settings)o.settings={rest:90};if(!o.skills)o.skills={};if(!o.skillAsk)o.skillAsk={};if(!o.badges)o.badges={};if(!o.meals)o.meals=[];if(!o.measures)o.measures=[];
     if(o.onboarded===undefined)o.onboarded=!!((o.sessions&&o.sessions.length)||(o.weights&&o.weights.length));
     return o;}}}catch(e){}
   return defaults();
@@ -940,7 +961,61 @@ function runPos(){
   }
   return null;
 }
+/* warming-up: vaste reeks voor de eerste oefening van een sessie (zie DECISIONS.md 2026-12-19); uit te zetten bij Instellingen */
+var WARM=[
+ {n:"Polsen draaien",c:"Vingers in elkaar en rustig rondjes draaien. Halverwege de andere kant op.",s:30},
+ {n:"Polsen wiegen",c:"Op handen en knie\u00ebn, vingers naar voren. Wieg rustig naar voren en weer terug.",s:30},
+ {n:"Polsen omgekeerd",c:"Zelfde houding, vingers naar je knie\u00ebn. Leun voorzichtig naar achteren.",s:30},
+ {n:"Armcirkels",c:"Grote cirkels met gestrekte armen. Halverwege achteruit.",s:30},
+ {n:"Schouderbladen",c:"Plank op gestrekte armen, knie\u00ebn mag. Zak tussen je schouders en duw weer uit, armen blijven recht.",s:30},
+ {n:"Kat-koe",c:"Op handen en knie\u00ebn. Rug bol, dan hol, op het ritme van je adem.",s:30},
+ {n:"Diepe squats",c:"Rustig zakken, even onderin blijven, weer omhoog.",s:30}
+];
+var warm={i:0,end:0,left:0,iv:0,paused:false,lastN:-1};
+function warmNeeded(){
+  if(cfg().warm===false||!S.draft||S.draft.warm)return false;
+  var any=false;Object.keys(S.draft.done||{}).forEach(function(k){(S.draft.done[k]||[]).forEach(function(x){if(x)any=true;});});
+  return !any;
+}
+function warmLeft(){return Math.max(0,Math.ceil((warm.paused?warm.left:warm.end-Date.now())/1000));}
+function warmStep(i){
+  clearInterval(warm.iv);warm.iv=0;
+  if(i>=WARM.length){warmEnd();return;}
+  warm.i=i;warm.paused=false;warm.lastN=-1;warm.end=Date.now()+WARM[i].s*1000;
+  audio();wakeOn();render();window.scrollTo(0,0);warm.iv=setInterval(warmTick,250);
+}
+function warmTick(){
+  var left=warmLeft(),n=document.getElementById("wnum"),r=document.getElementById("wbar");
+  if(n){n.textContent=fmt(left);n.setAttribute("aria-label","Nog "+left+" seconden");}
+  if(r)r.style.width=(100*left/WARM[warm.i].s).toFixed(1)+"%";
+  if(warm.paused)return;
+  if(left!==warm.lastN){warm.lastN=left;if(left>0&&left<=3)tick();}
+  if(left<=0){vib();beep(2);warmStep(warm.i+1);}
+}
+function warmPause(){
+  if(warm.paused){warm.paused=false;warm.end=Date.now()+warm.left;audio();clearInterval(warm.iv);warm.iv=setInterval(warmTick,250);}
+  else{warm.left=Math.max(0,warm.end-Date.now());warm.paused=true;clearInterval(warm.iv);warm.iv=0;}
+  render();
+}
+function warmEnd(){
+  clearInterval(warm.iv);warm.iv=0;warm.paused=false;
+  if(S.draft){S.draft.warm=true;save();}
+  runPhase="work";runT.state="idle";render();window.scrollTo(0,0);autoStartTimed();
+}
+function viewWarm(){
+  var w=WARM[warm.i],left=warmLeft(),nx=WARM[warm.i+1];
+  return '<div class="run"><div class="runtop"><button class="ib x" data-act="runstop" aria-label="Sessie pauzeren"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'+
+    '<div class="runmeta"><b>Warming-up</b><span>Stap '+(warm.i+1)+' van '+WARM.length+'</span></div><span style="width:48px"></span></div>'+
+    '<div class="rsegs" role="img" aria-label="Stap '+(warm.i+1)+' van '+WARM.length+'">'+WARM.map(function(x,j){return '<span'+(j===warm.i?' class="cur"':'')+'><i style="width:'+(j<warm.i?100:0)+'%"></i></span>';}).join('')+'</div>'+
+    '<div class="restwrap warmwrap"><h2 class="wname">'+esc(w.n)+'</h2><p class="warmc">'+esc(w.c)+'</p>'+
+    '<div class="restnum'+(warm.paused?' held':'')+'" id="wnum" role="timer" aria-label="Nog '+left+' seconden">'+fmt(left)+'</div>'+
+    '<div class="drain" role="img" aria-label="Tijd loopt af"><i id="wbar" style="width:'+(100*left/w.s).toFixed(1)+'%"></i></div>'+
+    '<p class="nextup">'+(nx?'Straks: <b>'+esc(nx.n)+'</b>':'Hierna begint je training')+'</p></div>'+
+    '<div class="runact"><div class="runrow"><button class="btn2" data-act="wpause">'+(warm.paused?'Verder':'Pauze')+'</button><button class="btn" data-act="wnext">'+(nx?'Volgende':'Start training')+'</button></div>'+
+    '<div class="row2"><button class="btn2" data-act="wskip">Warming-up overslaan</button></div></div></div>';
+}
 function stopRunTimers(){
+  clearInterval(warm.iv);warm.iv=0;warm.paused=false;
   clearInterval(runRest.iv);clearInterval(runT.iv);runRest.iv=0;runT.iv=0;runT.state="idle";runT.el=0;runRest.paused=false;
 }
 /* scherm blijft aan zolang de sessie loopt, ook tijdens de rust: anders valt het aftellen stil */
@@ -1025,8 +1100,9 @@ function finishSession(){
 function runStart(){
   var t=curType();ensureDraft(t);if(!S.draft.skip)S.draft.skip={};
   if(!runPos()){finishSession();return;}
-  running=true;runPhase="work";runT.state="idle";
+  running=true;runPhase=warmNeeded()?"warm":"work";runT.state="idle";
   try{history.pushState({lu:"r"},"");}catch(e){}
+  if(runPhase==="warm"){warmStep(0);return;}
   wakeOn();render();window.scrollTo(0,0);autoStartTimed();
 }
 function runExit(){stopRunTimers();running=false;wakeOff();if(history.state&&history.state.lu==="r"){try{history.replaceState(null,"");}catch(e){}}}
@@ -1094,6 +1170,7 @@ function lastTime(name){
 }
 function viewRun(){
   var pos=runPos();if(!pos){running=false;return viewToday();}
+  if(runPhase==="warm")return viewWarm();
   var plan=pos.plan,e=pos.e,rs=remainingSets(plan,S.draft),timed=isTimed(e);
   var h='<div class="run"><div class="runtop"><button class="ib x" data-act="runstop" aria-label="Sessie pauzeren"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'+
     '<div class="runmeta"><b>Oefening '+(pos.i+1)+' van '+plan.length+'</b><span>Ronde '+(pos.k+1)+' van '+e.sets+'</span></div><span style="width:48px"></span></div>'+
@@ -1577,9 +1654,34 @@ function weightBody(){
   }
   return h+chart(pts,si);
 }
+/* lichaamsmaten in cm: per dag hoogstens een meting, elke maat mag ontbreken */
+var MEAS=[["taille","Taille"],["borst","Borst"],["arm","Bovenarm"]];
+function measList(){return S.measures||(S.measures=[]);}
+function measLast(k){var l=measList();for(var i=l.length-1;i>=0;i--)if(l[i][k]!=null)return l[i];return null;}
+function measFirst(k){var l=measList();for(var i=0;i<l.length;i++)if(l[i][k]!=null)return l[i];return null;}
+function measSum(){var p=MEAS.map(function(m){var x=measLast(m[0]);return x?x[m[0]]:'';}).filter(Boolean);return p.length?p.join(' &middot; ')+' cm':'nog niet gemeten';}
+function measBody(){
+  var l=measList();
+  var h='<form data-form="meas" novalidate><div class="mgrid">'+MEAS.map(function(m){var x=measLast(m[0]);return '<div><label for="m-'+m[0]+'">'+m[1]+' (cm)</label><input id="m-'+m[0]+'" type="number" inputmode="decimal" step="0.5" min="10" max="250" placeholder="'+(x?x[m[0]]:'')+'" aria-describedby="measerr"></div>';}).join('')+
+    '</div><button class="btn full" type="submit">Opslaan</button><p class="err" id="measerr" role="alert" hidden></p><p class="muted" style="font-size:14px;margin:10px 0 0">Vul in wat je gemeten hebt, de rest mag leeg. Meet steeds op dezelfde plek en hetzelfde moment.</p></form>';
+  if(!l.length)return h;
+  /* lichaam van de spierkaart met een lijntje per maat; punten in px op een figuur van 170 x 228 */
+  var PT={borst:[98,37],arm:[117,48],taille:[100,74]},ORD=["borst","arm","taille"];
+  h+='<div class="mfig"><div class="mview"><i class="ml" style="--m:url(assets/muscles/m/front-body.png)"></i></div>'+
+    '<svg viewBox="0 0 196 228" width="196" height="228" aria-hidden="true">'+ORD.map(function(k,n){var q=PT[k],y=38+n*76;return '<path d="M'+q[0]+' '+q[1]+'L'+(q[0]+(y-q[1]<0?24:Math.min(40,Math.abs(y-q[1])*.5)))+' '+y+'H196"/><circle cx="'+q[0]+'" cy="'+q[1]+'" r="3.5"/>';}).join('')+'</svg>'+
+    '<div class="mlabs">'+ORD.map(function(k){var m=MEAS.filter(function(x){return x[0]===k;})[0],a=measFirst(k),b=measLast(k);
+      if(!b)return '<div><span>'+m[1]+'</span><b>&ndash;</b></div>';
+      var d=Math.round((b[k]-a[k])*10)/10;
+      return '<div><span>'+m[1]+'</span><b>'+b[k]+'<em> cm</em></b>'+(a!==b?'<small>'+(d>0?'+':'')+d+' sinds '+shortDate(a.date)+'</small>':'<small>'+shortDate(b.date)+'</small>')+'</div>';}).join('')+'</div></div>';
+  h+=l.slice(-6).reverse().map(function(x){
+    var t=MEAS.filter(function(m){return x[m[0]]!=null;}).map(function(m){return m[1].toLowerCase()+' '+x[m[0]];}).join(' &middot; ');
+    return '<div class="mrow"><time datetime="'+x.date+'">'+shortDate(x.date)+'</time><p>'+t+'</p><button class="eat-del" data-act="measdel" data-v="'+x.date+'" aria-label="Verwijder meting van '+shortDate(x.date)+'"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
+  }).join('');
+  return h;
+}
 
 /* zichtbaar onderaan Profiel; gelijk houden met VERSION in sw.js */
-var APP_V="v84";
+var APP_V="v85";
 var REST_OPTS=[30,60,90,120,180];
 function stepper(key,label,sub){
   return '<div class="stp"><button class="ib" data-act="cfgstep" data-k="'+key+'" data-d="-1" aria-label="Minder">&minus;</button><span class="stpv" aria-label="'+label+'">'+sub+'</span><button class="ib" data-act="cfgstep" data-k="'+key+'" data-d="1" aria-label="Meer">+</button></div>';
@@ -1596,11 +1698,13 @@ function viewProfile(){
   var rsum=(restSecs()<120?restSecs()+' s':(restSecs()/60)+' min')+' rust &middot; '+goalSessions()+' per week';
   function fold(key,title,sum,body){return '<details class="panel fold" data-fold="'+key+'"'+(profOpen[key]?' open':'')+'><summary>'+title+'<span>'+sum+'</span></summary>'+body+'</details>';}
   h+=fold("weight","Gewicht",wsum,weightBody());
+  h+=fold("meas","Maten",measSum(),measBody());
   h+=fold("tips","Tips van Lev",esc(ALLTIPS[tipIdx].c),tipsBody());
   h+=fold("settings","Instellingen",rsum,
     setRow("Rust tussen rondes",stepper("rest","Rust",restSecs()<120?restSecs()+" s":(restSecs()/60)+" min"))+
     setRow("Weekdoel",stepper("goal","Weekdoel",goalSessions()),"sessies per week")+
     '<div class="setcol"><b>Trainingsdagen</b><div class="dayrow" role="group" aria-label="Trainingsdagen">'+[1,2,3,4,5,6,0].map(function(n){return '<button data-act="cfgday" data-v="'+n+'" aria-pressed="'+(trainDays().indexOf(n)>-1)+'">'+DAYN[n]+'</button>';}).join("")+'</div></div>'+
+    setRow("Warming-up voor de sessie",toggle("warm",cfg().warm!==false,"Warming-up voor de sessie"),"polsen, schouders, rug en benen, 3,5 minuut")+
     setRow("Aftellen voor de start",stepper("prep","Aftellen",prepSecs()+" s"),"met piepjes op 3, 2, 1")+
     setRow("Tijdsoefening start zelf",toggle("auto",cfg().auto!==false,"Tijdsoefening start zelf"),"uit: je tikt zelf op Start")+
     setRow("Geluid",toggle("sound",cfg().sound!==false,"Geluid"))+
@@ -1615,7 +1719,7 @@ function viewProfile(){
     '<div class="setcol"><b>Sync met de Pi</b><input type="text" id="piurl" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://jouw-pi.ts.net:8443" value="'+esc(pu)+'" aria-label="Adres van de Pi"><p class="muted" style="font-size:14px;margin:8px 0 10px" role="status">'+pst+'</p><button class="btn ghost full" data-act="piset">'+(pu?'Opnieuw verbinden':'Verbinden')+'</button></div><div style="height:16px"></div>'+
     '<button class="btn ghost full" data-act="export">Back-up opslaan</button><div style="height:8px"></div>'+
     '<button class="btn ghost full" data-act="importpick">Back-up terugzetten</button><input id="impfile" type="file" accept="application/json,.json" hidden>'+
-    '<div style="height:8px"></div><button class="btn ghost full" data-act="retrain">'+(retrainArmed?'Zeker weten? Tik nogmaals':'Training opnieuw beginnen')+'</button><p class="muted" style="font-size:14px;margin:8px 0 0">Wist programma, doel, sessies, vaardigheden en kaarten. Eten, gewicht en instellingen blijven.</p>'+
+    '<div style="height:8px"></div><button class="btn ghost full" data-act="retrain">'+(retrainArmed?'Zeker weten? Tik nogmaals':'Training opnieuw beginnen')+'</button><p class="muted" style="font-size:14px;margin:8px 0 0">Wist programma, doel, sessies, vaardigheden en kaarten. Eten, gewicht, maten en instellingen blijven.</p>'+
     '<button class="linkbtn" data-act="wipe" style="color:#ffb4a8">'+(wipeArmed?'Zeker weten? Tik nogmaals om alles te wissen':'Alles wissen')+'</button>');
   h+='<p class="muted" style="text-align:center;font-size:13px;margin:16px 0">Lever-up '+APP_V+' &middot; Lev traint met je mee</p>';
   return h;
@@ -1642,7 +1746,7 @@ function ensureDraft(type){if(!S.draft||S.draft.type!==type)S.draft={type:type,d
 document.getElementById("app").addEventListener("click",function(ev){
   var b=ev.target.closest("[data-act]");if(!b)return;
   var act=b.getAttribute("data-act"),v=b.getAttribute("data-v");
-  if(act==="tab"){wSel=null;profOpen={weight:false,tips:false,settings:false,data:false};avatarOpen=false;skillsOpen=false;treeOpen=false;treeChoose=false;milesOpen=false;dropBuilder();stopTimer();if(running)runExit();if(detail!==null&&history.state&&history.state.lu==="d"){try{history.replaceState(null,"");}catch(e){}}detail=null;if(v!=="cards")wrap=null;tab=v;render();window.scrollTo(0,0);return;}
+  if(act==="tab"){wSel=null;profOpen={weight:false,meas:false,tips:false,settings:false,data:false};avatarOpen=false;skillsOpen=false;treeOpen=false;treeChoose=false;milesOpen=false;dropBuilder();stopTimer();if(running)runExit();if(detail!==null&&history.state&&history.state.lu==="d"){try{history.replaceState(null,"");}catch(e){}}detail=null;if(v!=="cards")wrap=null;tab=v;render();window.scrollTo(0,0);return;}
   if(act==="type"){
     if(S.draft&&Object.keys(S.draft.done).length&&S.draft.type!==v&&!confirm("Je huidige sessie wordt gewist. Doorgaan?"))return;
     S.draft={type:v,done:{}};save();render();return;
@@ -1686,6 +1790,10 @@ document.getElementById("app").addEventListener("click",function(ev){
     var mi=-1;S.meals.forEach(function(m,i){if(m.id===v)mi=i;});if(mi<0)return;
     var gone=S.meals.splice(mi,1)[0];save();render();
     toast("Verwijderd",function(){S.meals.push(gone);save();render();});return;}
+  if(act==="measdel"){
+    var ml=measList(),xi=-1;ml.forEach(function(m,i){if(m.date===v)xi=i;});if(xi<0)return;
+    var mg=ml.splice(xi,1)[0];save();render();
+    toast("Meting verwijderd",function(){measList().push(mg);measList().sort(function(x,y){return x.date<y.date?-1:1;});save();render();});return;}
   if(act==="piset"){
     var pv=(document.getElementById("piurl").value||"").trim();
     if(pv&&!/^https:\/\/|^http:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(pv)){toast("Gebruik een https-adres");return;}
@@ -1706,6 +1814,9 @@ document.getElementById("app").addEventListener("click",function(ev){
     render();toast("Alles gewist",function(){S=JSON.parse(prev);save();render();});return;}
   if(act==="runstart"){runStart();return;}
   if(act==="runstop"){if(history.state&&history.state.lu==="r"){history.back();return;}runExit();render();return;}
+  if(act==="wpause"){warmPause();return;}
+  if(act==="wnext"){warmStep(warm.i+1);return;}
+  if(act==="wskip"){warmEnd();return;}
   if(act==="rdone"){completeRound();return;}
   if(act==="rstart"){if(runT.state==="idle"){startPrep();}else{clearInterval(runT.iv);runT.iv=0;runT.state="idle";render();}return;}
   if(act==="rskip"){var ps=runPos();if(!ps)return;ensureDraft(ps.type);if(!S.draft.skip)S.draft.skip={};S.draft.skip[ps.i]=true;save();stopRunTimers();runPhase="work";if(!runPos()){var any=false;Object.keys(S.draft.done).forEach(function(k){S.draft.done[k].forEach(function(x){if(x)any=true;});});if(any){finishSession();}else{runExit();render();}return;}render();window.scrollTo(0,0);autoStartTimed();return;}
@@ -1802,6 +1913,18 @@ document.getElementById("app").addEventListener("submit",function(ev){
     if(!S.meals)S.meals=[];
     S.meals.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:eatYmd()+"T"+hm,t:t});
     eatDraft="";eatTime="";eatErr="";save();render();toast("Opgeschreven, om "+hm);return;
+  }
+  if(ev.target.closest("[data-form=meas]")){
+    ev.preventDefault();
+    var me=document.getElementById("measerr"),got={},bad=null;
+    MEAS.forEach(function(m){var el=document.getElementById("m-"+m[0]),raw=String(el.value).trim();el.removeAttribute("aria-invalid");if(!raw&&el.validity&&el.validity.badInput){if(!bad)bad=el;el.setAttribute("aria-invalid","true");return;}if(!raw)return;
+      var n=parseFloat(raw.replace(",","."));if(!(n>=10&&n<=250)){if(!bad)bad=el;el.setAttribute("aria-invalid","true");return;}got[m[0]]=Math.round(n*10)/10;});
+    if(bad){me.textContent="Voer een maat tussen 10 en 250 cm in.";me.hidden=false;bad.focus();return;}
+    if(!Object.keys(got).length){me.textContent="Vul minstens \u00e9\u00e9n maat in.";me.hidden=false;document.getElementById("m-"+MEAS[0][0]).focus();return;}
+    var ml2=measList(),mtd=today(),cur=ml2.filter(function(x){return x.date===mtd;})[0];
+    if(!cur){cur={date:mtd};ml2.push(cur);ml2.sort(function(x,y){return x.date<y.date?-1:1;});}
+    Object.keys(got).forEach(function(k){cur[k]=got[k];});
+    save();toast("Maten opgeslagen");render();return;
   }
   var f=ev.target.closest("[data-form=weigh]");if(!f)return;ev.preventDefault();
   var inp=document.getElementById("kg"),err=document.getElementById("kgerr");
