@@ -283,7 +283,7 @@ h1,h2,h3,.btn,.chip,.clock,.kc-name,.big,.sess b,.facts dd,.nr,.kc-amt,.ex-head 
 @keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
 .restnum{font-family:var(--display);font-size:44px;font-weight:var(--dw);font-variant-numeric:tabular-nums;line-height:1}
 .restq{color:var(--muted);font-style:italic;max-width:300px;margin:0}
-.warmwrap{justify-content:center;gap:18px}
+.warmwrap{justify-content:center;gap:12px}
 .warmwrap .wname{font-size:30px}
 .warmc{color:var(--muted);font-size:17px;line-height:1.45;max-width:320px;margin:0;min-height:74px}
 .warmwrap .restnum{font-size:64px}
@@ -963,12 +963,11 @@ function runPos(){
 }
 /* warming-up: vaste reeks voor de eerste oefening van een sessie (zie DECISIONS.md 2026-12-19); uit te zetten bij Instellingen */
 var WARM=[
- {n:"Polsen draaien",c:"Vingers in elkaar en rustig rondjes draaien. Halverwege de andere kant op.",s:30},
- {n:"Polsen wiegen",c:"Op handen en knie\u00ebn, vingers naar voren. Wieg rustig naar voren en weer terug.",s:30},
- {n:"Polsen omgekeerd",c:"Zelfde houding, vingers naar je knie\u00ebn. Leun voorzichtig naar achteren.",s:30},
+ {n:"Polsen",c:"Draai eerst je polsen los. Dan op handen en knie\u00ebn: wieg naar voren met je vingers naar voren, daarna vingers naar je knie\u00ebn en leun voorzichtig naar achteren.",s:60},
  {n:"Armcirkels",c:"Grote cirkels met gestrekte armen. Halverwege achteruit.",s:30},
  {n:"Schouderbladen",c:"Plank op gestrekte armen, knie\u00ebn mag. Zak tussen je schouders en duw weer uit, armen blijven recht.",s:30},
- {n:"Kat-koe",c:"Op handen en knie\u00ebn. Rug bol, dan hol, op het ritme van je adem.",s:30},
+ {n:"Plank naar down dog",c:"Plank op gestrekte armen. Duw je heupen omhoog en naar achteren tot een omgekeerde V, hielen richting de vloer. Rustig terug naar de plank.",s:30},
+ {n:"Heupen",c:"Handen in je zij, grote rondjes met je heupen. Halverwege: om en om een knie hoog optrekken.",s:30},
  {n:"Diepe squats",c:"Rustig zakken, even onderin blijven, weer omhoog.",s:30}
 ];
 var warm={i:0,end:0,left:0,iv:0,paused:false,lastN:-1};
@@ -1007,7 +1006,7 @@ function viewWarm(){
   return '<div class="run"><div class="runtop"><button class="ib x" data-act="runstop" aria-label="Sessie pauzeren"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'+
     '<div class="runmeta"><b>Warming-up</b><span>Stap '+(warm.i+1)+' van '+WARM.length+'</span></div><span style="width:48px"></span></div>'+
     '<div class="rsegs" role="img" aria-label="Stap '+(warm.i+1)+' van '+WARM.length+'">'+WARM.map(function(x,j){return '<span'+(j===warm.i?' class="cur"':'')+'><i style="width:'+(j<warm.i?100:0)+'%"></i></span>';}).join('')+'</div>'+
-    '<div class="restwrap warmwrap"><h2 class="wname">'+esc(w.n)+'</h2><p class="warmc">'+esc(w.c)+'</p>'+
+    '<div class="restwrap warmwrap">'+exImg(w.n)+'<h2 class="wname">'+esc(w.n)+'</h2><p class="warmc">'+esc(w.c)+'</p>'+
     '<div class="restnum'+(warm.paused?' held':'')+'" id="wnum" role="timer" aria-label="Nog '+left+' seconden">'+fmt(left)+'</div>'+
     '<div class="drain" role="img" aria-label="Tijd loopt af"><i id="wbar" style="width:'+(100*left/w.s).toFixed(1)+'%"></i></div>'+
     '<p class="nextup">'+(nx?'Straks: <b>'+esc(nx.n)+'</b>':'Hierna begint je training')+'</p></div>'+
@@ -1681,7 +1680,7 @@ function measBody(){
 }
 
 /* zichtbaar onderaan Profiel; gelijk houden met VERSION in sw.js */
-var APP_V="v85";
+var APP_V="v86";
 var REST_OPTS=[30,60,90,120,180];
 function stepper(key,label,sub){
   return '<div class="stp"><button class="ib" data-act="cfgstep" data-k="'+key+'" data-d="-1" aria-label="Minder">&minus;</button><span class="stpv" aria-label="'+label+'">'+sub+'</span><button class="ib" data-act="cfgstep" data-k="'+key+'" data-d="1" aria-label="Meer">+</button></div>';

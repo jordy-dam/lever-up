@@ -285,6 +285,46 @@ done
 
 Nog zonder paar, en voorlopig niet nodig omdat ze niet in je programma's staan: Langzame wall push-ups, Ring push-ups, de ring rows, Scapula-hang, Chin-up negatives, Hanging knee raises, Wall sit, Jump squats en de elf doelstappen. Die volgen als je ze gaat doen.
 
+### Warming-up (6 stappen)
+
+De zes stappen van de warming-up (`WARM` in de code). Zelfde werkwijze als de paren hierboven: twee referenties, het **pareblok**, dan de regel van de stap. Sla op als `assets/_raw/warm-<naam>.jpg` (of .png). Het warming-upscherm toont het paar boven de naam van de stap. Klaar (20 dec): Polsen, Armcirkels, Schouderbladen, Plank naar down dog, Heupen. Nog te maken: Diepe squats.
+
+Knippen (de naam is de stapnaam in kleine letters met streepjes; de app pakt het vanzelf op):
+
+```
+python3 tools/pair-cut.py assets/_raw/warm-diepe-squats.jpg assets/exercises diepe-squats
+```
+
+**Polsen** (`warm-polsen.png`)
+```
+Oefening: polsen opwarmen op handen en knieën, op een dunne donkergrijze mat. Links: Lev op handen en knieën, handen plat op de mat recht onder zijn schouders, vingers wijzen naar voren, armen gestrekt; hij leunt iets naar voren zodat zijn schouders net voorbij zijn vingertoppen komen. Rechts: dezelfde houding, maar de handen zijn omgedraaid: handpalmen plat op de mat, vingers wijzen naar zijn knieën, armen gestrekt; hij leunt iets naar achteren, billen richting zijn hielen. In beide panelen een rechte rug en de knieën op dezelfde plek.
+```
+
+**Plank naar down dog** (`warm-plank-naar-down-dog.png`)
+```
+Oefening: van hoge plank naar down dog, op een dunne donkergrijze mat. Links: hoge plank op gestrekte armen, handen recht onder de schouders, lichaam in één rechte lijn van hoofd tot hielen, op de tenen. Rechts: down dog: handen en voeten op precies dezelfde plek als links, heupen hoog omhoog en naar achteren, lichaam in een omgekeerde V, armen en rug in één rechte lijn, hoofd tussen de armen, benen bijna gestrekt, hielen richting de mat.
+```
+
+**Armcirkels** (`warm-armcirkels.png`)
+```
+Oefening: armcirkels, staand, zonder uitrusting. Links: Lev staat rechtop, voeten op heupbreedte, beide armen gestrekt recht naar voren op schouderhoogte. Rechts: dezelfde stand, beide armen gestrekt recht omhoog naast zijn oren, halverwege een grote cirkel. Romp blijft recht, geen holle rug.
+```
+
+**Schouderbladen** (`warm-schouderbladen.png`)
+```
+Oefening: scapula push-up in hoge plank op een dunne donkergrijze mat. In beide panelen gestrekte armen, de ellebogen buigen niet, en het lichaam in één rechte lijn. Links: de borst is tussen de schouders gezakt, de schouderbladen zijn naar elkaar toe getrokken en steken zichtbaar uit op de rug. Rechts: Lev duwt de vloer weg, de bovenrug is licht bol, de schouderbladen liggen breed en plat, de romp staat een paar centimeter hoger dan links.
+```
+
+**Heupen** (`warm-heupen.png`)
+```
+Oefening: heupen losmaken, staand, zonder uitrusting. Links: Lev staat rechtop, voeten op heupbreedte, handen in zijn zij, heupen duidelijk naar één kant uitgeschoven, halverwege een grote cirkel. Rechts: dezelfde stand, handen in zijn zij, één knie hoog opgetrokken tot heuphoogte, standbeen gestrekt, romp rechtop.
+```
+
+**Diepe squats** (`warm-diepe-squats.png`)
+```
+Oefening: diepe squat zonder gewicht. Links: rechtop staan, voeten iets breder dan heupbreedte, tenen iets naar buiten, armen langs het lichaam. Rechts: helemaal onderin de squat, heupen onder kniehoogte, hielen op de vloer, knieën in de richting van de tenen, rug recht, handen voor de borst in elkaar.
+```
+
 ## Later: badges en app-icoon
 
 - **Badges (blad 2 x 2, `badges-sheet.png`)**: vierkant, platte vormen, lime accent op marineblauw, geen tekst. Volgorde: `eerste-sessie` (ster), `vijf-keer-raak` (een vijf), `consistentie-koning` (kroon boven een kalender), `kaartenjager` (waaier van kaarten). De app tekent nu zelf medailles; de beelden komen later.
