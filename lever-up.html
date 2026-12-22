@@ -281,6 +281,14 @@ h1,h2,h3,.btn,.chip,.clock,.kc-name,.big,.sess b,.facts dd,.nr,.kc-amt,.ex-head 
 .runact .row{gap:10px}
 .runact .row .btn{padding:0 12px;white-space:nowrap}
 .runact .btn{min-height:64px;font-size:20px}
+.amount.step{align-items:center;gap:18px}
+.amount .av{display:flex;flex-direction:column;align-items:center;min-width:96px;gap:4px}
+.amount .av b{font-variant-numeric:tabular-nums}
+.stepb{width:56px;height:56px;border-radius:50%;border:1px solid var(--edge);background:var(--card);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;flex:none;cursor:pointer}
+.stepb:disabled{opacity:.35}
+.pioff{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px 12px;color:var(--muted);font-size:14px}
+.pioff button{min-height:48px;padding:0 4px;background:none;border:0;color:var(--accent);font:inherit;font-weight:700;white-space:nowrap;cursor:pointer}
+.gainl li span:last-child{font-weight:700;white-space:nowrap}
 .runrow{display:flex;gap:10px}
 .runrow>*{min-height:64px}
 .runrow .btn2{flex:1;font-size:17px}
@@ -662,6 +670,7 @@ if(DEMO){
   S.cards={p1a:2,p2b:1,t1a:1,c1b:3,l1a:1,p3a:1,t2a:1,l2b:1};
   S.skills={p1a:"beheerst",p1b:"beheerst",t1a:"beheerst",t1b:"beheerst",c1a:"beheerst",c1b:"beheerst",l1a:"bezig",p2a:"bezig"};
   S.goal="fl";S.settings.bar=true;S.settings.rings=true;S.skills.c2a="beheerst";S.sessions.slice(-3).forEach(function(x,i){x.ex=i%2?[{n:"Split squats",d:3,s:3},{n:"Tuck L-sit op parallettes",d:3,s:3},{n:"Dead bug",d:2,s:3}]:[{n:"Parallette push-ups",d:3,s:3},{n:"Pike push-ups",d:3,s:3},{n:"Hollow hold",d:3,s:3}];});S.cardLog=[dd(0)];
+  [[6,["Parallette push-ups","8",[8,7,6]],["Hollow hold","20s",[20,20,14]]],[8,["Parallette push-ups","8",[9,8,8]],["Hollow hold","20s",[20,20,20]]]].forEach(function(q){S.sessions[q[0]].ex=q.slice(1).map(function(e){return {n:e[0],d:3,s:3,r:e[1],g:e[2]};});});
   S.meals=[[1,"08:10","Havermout met blauwe bessen en een schep kwark"],[1,"12:40","2 volkoren boterhammen met kip, appel"],[1,"18:30","Rijst met roerbak groente en zalm"],[0,"07:55","Havermout met blauwe bessen en een schep kwark"],[0,"10:30","Koffie, handje noten"],[0,"12:45","Salade met ei en feta, 1 boterham"]].map(function(m,i){return {id:"d"+i,at:dd(m[0])+"T"+m[1],t:m[2]};});
 }
 
@@ -722,7 +731,7 @@ function piPull(){
       if(hr){S.updatedAt=0;piAdopt(remote);return;}
     }
     if(!piAdopt(remote)&&lt>rt)piPush(0);else if(rt===lt)piSynced();
-  }).catch(function(){piStat={s:"off",at:Date.now()};});
+  }).catch(piOff);
 }
 function piPush(delay){
   if(DEMO||!piUrl()||!piReady)return;
@@ -732,7 +741,7 @@ function piPush(delay){
     piFetch("PUT",body,body.length<60000).then(function(r){
       if(r.status===409)return r.json().then(piAdopt);
       if(!r.ok)throw 0;piStat={s:"ok",at:Date.now()};piSynced();
-    }).catch(function(){piStat={s:"off",at:Date.now()};});
+    }).catch(piOff);
   },delay==null?4000:delay);
 }
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&running){wakeOn();audio();}if(document.visibilityState==="visible")piPull();else if(piTimer)piPush(0);});
@@ -1042,11 +1051,14 @@ var PHASE_NEXT={"Beginner, thuis":"Gemiddeld, thuis","Beginner, met ringen":"Gem
 function amt(r){var m=/^(\d+)(s?)$/.exec(String(r).trim());return m?{v:+m[1],t:!!m[2]}:null;}
 function topOf(c){var a=c&&amt(entryFrom(c).reps);if(!a)return 0;return a.t?Math.max(a.v+10,Math.min(60,a.v*2)):a.v+(a.v>=8?6:4);}
 function stepUp(a,top){var v=a.v+(a.t?(a.v<30?5:10):(a.v<=6?1:2));return Math.min(v,top);}
+/* gehaald per ronde (DECISIONS.md 2026-12-22): done bevat true (oude stand) of het aantal; g ontbreekt bij oude sessies en telt dan als gehaald */
+function gotOf(x,e){if(typeof x==="number")return x;var a=amt(e.reps);return a?a.v:0;}
+function fullEx(x){var a=amt(x.r);return x.d>=x.s&&(!x.g||!a||x.g.every(function(v){return v>=a.v;}));}
 function fullStreak(name,reps){
   var n=0;
   for(var i=S.sessions.length-1;i>=0;i--){
     var hit=(S.sessions[i].ex||[]).filter(function(e){return e.n===name;})[0];
-    if(!hit)continue;if(hit.d>=hit.s&&hit.r===reps)n++;else break;
+    if(!hit)continue;if(fullEx(hit)&&hit.r===reps)n++;else break;
   }
   return n;
 }
@@ -1055,7 +1067,7 @@ function atTop(name){var e=planEntry(name),c=cardOf(name),a=e&&amt(e.reps),t=top
 function findGrowth(exlog){
   var ask=S.growAsk||(S.growAsk={});
   for(var q=0;q<exlog.length;q++){
-    var x=exlog[q],e=planEntry(x.n),c=cardOf(x.n);if(!e||!c||x.d<x.s)continue;
+    var x=exlog[q],e=planEntry(x.n),c=cardOf(x.n);if(!e||!c||!fullEx(x))continue;
     var a=amt(e.reps),top=topOf(c);if(!a||!top||a.v>=top)continue;
     if(ask[x.n]!==undefined&&S.sessions.length-ask[x.n]<2)continue;
     if(fullStreak(x.n,e.reps)>=2){var to=stepUp(a,top);return {kind:"up",n:x.n,from:e.reps,to:to+(a.t?"s":"")};}
@@ -1082,12 +1094,12 @@ function suggHtml(g){
 function findSuggestion(exlog){
   var ask=S.skillAsk||(S.skillAsk={});
   for(var q=0;q<exlog.length;q++){
-    var x=exlog[q];if(x.d<x.s)continue;var c=cardOf(x.n);if(!c||skills()[c.id]==="beheerst"||!atTop(x.n))continue;
+    var x=exlog[q];if(!fullEx(x))continue;var c=cardOf(x.n);if(!c||skills()[c.id]==="beheerst"||!atTop(x.n))continue;
     if(ask[c.id]!==undefined&&S.sessions.length-ask[c.id]<3)continue;
     var streak=0;
     for(var i=S.sessions.length-1;i>=0;i--){
       var hit=(S.sessions[i].ex||[]).filter(function(e){var cc=cardOf(e.n);return cc&&cc.id===c.id;})[0];
-      if(!hit)continue;if(hit.d>=hit.s)streak++;else break;
+      if(!hit)continue;if(fullEx(hit))streak++;else break;
     }
     if(streak>=3)return {id:c.id,n:c.n};
   }
@@ -1099,7 +1111,7 @@ function finishSession(){
   if(!count){toast("Tik eerst minstens één ronde aan");return;}
   stopRunTimers();running=false;wakeOff();
   var plan=S.plan[t]||[],exlog=[];
-  plan.forEach(function(e,i){if(S.draft.skip&&S.draft.skip[i])return;var dn=(S.draft.done[i]||[]).filter(Boolean).length;if(dn>0)exlog.push({n:e.n,d:dn,s:e.sets,r:e.reps});});
+  plan.forEach(function(e,i){if(S.draft.skip&&S.draft.skip[i])return;var dl=(S.draft.done[i]||[]).filter(Boolean);if(!dl.length)return;var x={n:e.n,d:dl.length,s:e.sets,r:e.reps};if(amt(e.reps))x.g=dl.map(function(v){return gotOf(v,e);});exlog.push(x);});
   var rankBefore=rankName();S.sessions.push({date:today(),type:t,sets:count,ex:exlog});S.draft=null;
   exlog.forEach(function(x){var c=cardOf(x.n);if(c&&!skills()[c.id])skills()[c.id]="bezig";});
   var sugg=findGrowth(exlog)||findSuggestion(exlog)||findPhase();save();var rankAfter=rankName(),rankNew=rankObj();
@@ -1135,9 +1147,12 @@ function startHold(resume){
   },250);
 }
 function pauseHold(){if(runT.state!=="run")return;clearInterval(runT.iv);runT.iv=0;runT.el=Date.now()-runT.t0;runT.state="paused";render();}
-function completeRound(){
-  var pos=runPos();if(!pos)return;ensureDraft(pos.type);
-  var a=S.draft.done[pos.i]||[];a[pos.k]=true;S.draft.done[pos.i]=a;runLast={i:pos.i,k:pos.k};save();
+/* het aantal van deze ronde: begint op het geplande aantal, min en plus passen het aan */
+var runGot={key:"",v:0};
+function gotNow(pos){var key=pos.type+pos.i+":"+pos.k,a=amt(pos.e.reps);if(runGot.key!==key)runGot={key:key,v:a?a.v:0};return runGot.v;}
+function completeRound(got){
+  var pos=runPos();if(!pos)return;ensureDraft(pos.type);var am=amt(pos.e.reps),val=got||(am?(am.t?am.v:gotNow(pos)):true);runGot.key="";
+  var a=S.draft.done[pos.i]||[];a[pos.k]=val;S.draft.done[pos.i]=a;runLast={i:pos.i,k:pos.k};save();
   stopRunTimers();
   if(!runPos()){finishSession();return;}
   startRunRest();
@@ -1176,7 +1191,7 @@ function focusOf(plan){
 }
 function shortAmount(e){var t=/^(\d+)s$/.exec(String(e.reps).trim());return e.sets+" \u00d7 "+(t?t[1]+"s":esc(e.reps))+(e.per?" per "+e.per:"");}
 function lastTime(name){
-  for(var i=S.sessions.length-1;i>=0;i--){var x=(S.sessions[i].ex||[]).filter(function(y){return y.n===name;})[0];if(x)return 'Vorige keer: '+x.d+' van '+x.s+' ronde'+(x.s===1?'':'s');}
+  for(var i=S.sessions.length-1;i>=0;i--){var x=(S.sessions[i].ex||[]).filter(function(y){return y.n===name;})[0];if(x&&x.g)return 'Vorige keer: '+x.g.join(', ')+(amt(x.r)&&amt(x.r).t?' sec':' reps');if(x)return 'Vorige keer: '+x.d+' van '+x.s+' ronde'+(x.s===1?'':'s');}
   return '';
 }
 function viewRun(){
@@ -1203,17 +1218,22 @@ function viewRun(){
     var secs=parseInt(e.reps,10);
     var en=Math.min(secs,Math.floor((runT.state==="run"?Date.now()-runT.t0:runT.state==="paused"?runT.el:0)/1000));
     h+='<div class="clock'+(runT.state==="paused"?' held':'')+'" id="rclock" role="timer" aria-live="off">'+(runT.state==="prep"?'Klaar? '+prepSecs():fmt(en)+' <span>/ '+fmt(secs)+'</span>')+'</div>'+(runT.state==="paused"?'<p class="heldnote">Gepauzeerd</p>':'');
+  }else if(amt(e.reps)){
+    var gv=gotNow(pos),sb=function(d,l,off){return '<button class="stepb" data-act="rgot" data-v="'+d+'" aria-label="'+l+'"'+(off?' disabled':'')+'><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="'+(d>0?'M12 5v14M5 12h14':'M5 12h14')+'"/></svg></button>';};
+    h+='<div class="amount step">'+sb(-1,'Eén herhaling minder',gv<=1)+'<div class="av" aria-live="polite"><b>'+gv+'</b><span>'+(gv===amt(e.reps).v?'reps'+(e.per?' per '+e.per:''):'doel '+esc(e.reps)+(e.per?' per '+e.per:''))+'</span></div>'+sb(1,'Eén herhaling meer',gv>=99)+'</div>';
   }else h+='<div class="amount"><b>'+esc(e.reps)+'</b><span>reps'+(e.per?' per '+e.per:'')+'</span></div>';
   var nxt=null;if(pos.k===e.sets-1){for(var j=pos.i+1;j<plan.length;j++){if(!(S.draft.skip&&S.draft.skip[j])){nxt=plan[j];break;}}}
   h+='<p class="nextup">'+(nxt?'Straks: <b>'+esc(nxt.n)+'</b>':(pos.k===e.sets-1?'Dit is de laatste ronde':''))+'</p>';
   var lt=lastTime(e.n);if(lt&&pos.k===0)h+='<p class="prev">'+lt+'</p>';
-  h+=levCue(e.n);
+  if(!(timed&&runT.state==="paused"))h+=levCue(e.n);
   /* overslaan en klaar naast elkaar: duim rechts op de hoofdknop */
   var st=timed?runT.state:"idle";
   h+='<div class="runact"><div class="runrow">'+(st==="run"?'':'<button class="btn2" data-act="rskip" aria-label="Oefening overslaan">Sla over</button>')+(st==="run"||st==="paused"?'<button class="btn2" data-act="rredo" aria-label="Ronde opnieuw starten">Opnieuw</button>':'');
   if(timed)h+=(st==="idle"?'<button class="btn" data-act="rstart">Start</button>':st==="prep"?'<button class="btn ghost" data-act="rstart">Stop</button>':st==="run"?'<button class="btn ghost" data-act="rpause">Pauze</button>':'<button class="btn" data-act="rpause">Verder</button>');
   else h+='<button class="btn" data-act="rdone">Ronde klaar</button>';
-  h+='</div></div></div></div>';
+  h+='</div>';
+  if(timed&&st==="paused"){var hs=Math.floor(runT.el/1000);if(hs>0)h+='<div class="row2"><button class="btn2" data-act="rhold">Klaar op '+hs+' sec</button></div>';}
+  h+='</div></div></div>';
   return h;
 }
 function goalList(act){
@@ -1308,6 +1328,8 @@ function heroLabel(){
   var did=S.sessions.some(function(x){return x.date===today();});
   return did?'vandaag al getraind':trainDays().indexOf(new Date().getDay())>-1?'vandaag staat je sessie klaar':'volgende sessie';
 }
+function piNote(){return !DEMO&&piUrl()&&piStat.s==="off"?'<div class="pioff" role="status"><span>Niet gesynchroniseerd met de Pi. Alles staat op dit toestel.</span><button data-act="piretry">Opnieuw</button></div>':'';}
+function piOff(){var was=piStat.s;piStat={s:"off",at:Date.now()};if(was!=="off"&&S.onboarded&&!running&&tab==="today"&&!bld&&!treeOpen&&detail===null)render();}
 function viewToday(){
   if(bld)return viewBuilder();
   if(treeOpen)return viewTree();
@@ -1317,7 +1339,7 @@ function viewToday(){
   var gp=pathById(S.goal),gs=gp?cardById(stepsOf(gp)[curStep(gp)]):null,gmast=gp?stepsOf(gp).filter(function(id){return skills()[id]==="beheerst";}).length:0;
   var h=gp?'<button class="goalhead" data-act="tree"><span class="gh1"><b>'+esc(S.program===gp.n?gp.n:progName())+'</b><span>'+(S.program===gp.n?'':gp.n+': ')+(pathDone(gp)?'bereikt':'stap '+(curStep(gp)+1)+' van '+stepsOf(gp).length)+'</span></span><span class="gbar" aria-hidden="true"><i style="width:'+Math.round(gmast/stepsOf(gp).length*100)+'%"></i></span></button>':'<div class="goalhead plain"><span class="ghp"><small>Programma</small><b>'+esc(progName())+'</b></span><button class="goalchip" data-act="tree"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>Kies een doel</button></div>';
   /* programma of doel en de week in één paneel: de kop hoort bij de week */
-  h='<div class="panel weekpanel">'+h+weekStrip()+'</div>';
+  h='<div class="panel weekpanel">'+h+weekStrip()+'</div>'+piNote();
   if(!plan.length){
     h+='<div class="panel"><p>Nog geen oefeningen in deze sessie.</p><button class="btn full" data-act="edit" style="margin-top:12px">Programma aanpassen</button></div>';
     return h;
@@ -1431,6 +1453,13 @@ function ladderPanel(){
     return '<li class="'+st+'"'+(st==="now"?' aria-current="step"':'')+'><span class="dot">'+(st==="done"?'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>':(i+1))+'</span><b>'+esc(r[1])+'</b></li>';
   }).join("")+'</ol></div>';
 }
+/* sterker worden: beste ronde per sessie, eerste tegenover laatste keer; alleen sessies waarin het aantal is bijgehouden */
+function gainPanel(){
+  var o={},order=[];
+  S.sessions.forEach(function(x){(x.ex||[]).forEach(function(e){if(!e.g||!e.g.length)return;var a=amt(e.r),b=Math.max.apply(null,e.g),i=order.indexOf(e.n);if(!o[e.n]||o[e.n].t!==a.t)o[e.n]={f:b,t:a.t};o[e.n].l=b;if(i>-1)order.splice(i,1);order.unshift(e.n);});});
+  if(!order.length)return '';
+  return '<div class="panel"><div class="k" style="color:var(--accent);font-weight:700;font-size:13px">Sterker worden</div><p class="muted" style="font-size:14px;margin:2px 0 6px">Beste ronde, eerste en laatste keer</p><ul class="list gainl">'+order.slice(0,10).map(function(n){var q=o[n];return '<li><span>'+esc(n)+'</span><span>'+(q.f!==q.l?q.f+' \u2192 ':'')+q.l+(q.t?' sec':' reps')+'</span></li>';}).join("")+'</ul></div>';
+}
 function historyPanel(){
   if(!S.sessions.length)return '';
   var li=S.sessions.slice(-8).reverse().map(function(x){return '<li><span>'+nlDate(x.date)+'</span><span class="muted">Sessie '+x.type+', '+nRondes(x.sets)+'</span></li>';}).join("");
@@ -1534,7 +1563,7 @@ function viewProgress(){
   var n=weekSessions();
   var cw=(S.cardLog||[]).filter(function(d){return parseYmd(d).getTime()>=ws;}).length;
   var wn=S.weights.filter(function(w){return parseYmd(w.date).getTime()>=ws;}).length;
-  var h='<h2 style="margin:0 2px 12px">Jouw voortgang</h2>'+rankPanel()+padPanel()+'<div class="panel wk"><div class="streak"><svg class="fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4-3 5-3 9a3 3 0 0 0 6 0c0-1-.5-2-1-3 3 1 5 4 5 7a7 7 0 0 1-14 0c0-6 5-8 7-13z" fill="currentColor"/></svg><div><div class="nr">'+streakWeeks()+'</div><div class="k" style="font-size:14px;font-weight:600;color:var(--muted)">'+(streakWeeks()?(streakWeeks()===1?'week':'weken')+' op rij met '+goalSessions()+' sessies':'Haal deze week '+goalSessions()+' sessies')+'</div></div></div><div class="rings3">'+miniRing("Sessies",n,goalSessions())+miniRing("Extra kaart",cw,1)+miniRing("Weigh-ins",wn,4)+'</div></div>'+
+  var h='<h2 style="margin:0 2px 12px">Jouw voortgang</h2>'+rankPanel()+padPanel()+gainPanel()+'<div class="panel wk"><div class="streak"><svg class="fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4-3 5-3 9a3 3 0 0 0 6 0c0-1-.5-2-1-3 3 1 5 4 5 7a7 7 0 0 1-14 0c0-6 5-8 7-13z" fill="currentColor"/></svg><div><div class="nr">'+streakWeeks()+'</div><div class="k" style="font-size:14px;font-weight:600;color:var(--muted)">'+(streakWeeks()?(streakWeeks()===1?'week':'weken')+' op rij met '+goalSessions()+' sessies':'Haal deze week '+goalSessions()+' sessies')+'</div></div></div><div class="rings3">'+miniRing("Sessies",n,goalSessions())+miniRing("Extra kaart",cw,1)+miniRing("Weigh-ins",wn,4)+'</div></div>'+
     muscleCard()+historyPanel()+'<div class="row2" style="margin-top:14px"><button class="btn2" data-act="skills">Alle vaardigheden</button></div>';
   return h;
 }
@@ -1740,7 +1769,7 @@ function measBody(){
 }
 
 /* zichtbaar onderaan Profiel; gelijk houden met VERSION in sw.js */
-var APP_V="v88";
+var APP_V="v89";
 var REST_OPTS=[30,60,90,120,180];
 function stepper(key,label,sub){
   return '<div class="stp"><button class="ib" data-act="cfgstep" data-k="'+key+'" data-d="-1" aria-label="Minder">&minus;</button><span class="stpv" aria-label="'+label+'">'+sub+'</span><button class="ib" data-act="cfgstep" data-k="'+key+'" data-d="1" aria-label="Meer">+</button></div>';
@@ -1879,6 +1908,9 @@ document.getElementById("app").addEventListener("click",function(ev){
   if(act==="wnext"){warmStep(warm.i+1);return;}
   if(act==="wskip"){warmEnd();return;}
   if(act==="rdone"){completeRound();return;}
+  if(act==="rgot"){var pg=runPos();if(!pg)return;gotNow(pg);runGot.v=Math.max(1,Math.min(99,runGot.v+(+v)));render();return;}
+  if(act==="rhold"){if(runT.state==="paused")completeRound(Math.floor(runT.el/1000));return;}
+  if(act==="piretry"){piPull().then(function(){toast(piStat.s==="ok"?"Verbonden met de Pi":"Pi niet bereikbaar");render();});return;}
   if(act==="rstart"){if(runT.state==="idle"){startPrep();}else{clearInterval(runT.iv);runT.iv=0;runT.state="idle";render();}return;}
   if(act==="rskip"){var ps=runPos();if(!ps)return;ensureDraft(ps.type);if(!S.draft.skip)S.draft.skip={};S.draft.skip[ps.i]=true;save();stopRunTimers();runPhase="work";if(!runPos()){var any=false;Object.keys(S.draft.done).forEach(function(k){S.draft.done[k].forEach(function(x){if(x)any=true;});});if(any){finishSession();}else{runExit();render();}return;}render();window.scrollTo(0,0);autoStartTimed();return;}
   if(act==="rpause"){if(runT.state==="run")pauseHold();else if(runT.state==="paused")startHold(true);return;}

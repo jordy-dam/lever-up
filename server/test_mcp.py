@@ -71,6 +71,15 @@ class McpTest(unittest.TestCase):
         self.assertEqual(o["sessies"]["A"][0]["oefening"], "Plank")
         self.assertEqual(self.tool("trainingen")["sessies"][0]["oefeningen"][0]["gedaan"], 3)
 
+    def test_missed_reps_visible_and_old_sessions_unknown(self):
+        """Gemiste herhalingen moeten zichtbaar zijn; oude sessies mogen niet als gehaald gelden."""
+        put(self.db, {"updatedAt": 1, "sessions": [
+            {"date": D(0), "type": "A", "sets": 6, "ex": [{"n": "Push-ups", "d": 3, "s": 3, "r": "8", "g": [8, 7, 6]},
+                                                          {"n": "Plank", "d": 3, "s": 3, "r": "30s"}]}]})
+        new, old = self.tool("trainingen")["sessies"][0]["oefeningen"]
+        self.assertEqual((new["doel"], new["gehaald"]), ("8", [8, 7, 6]))
+        self.assertIsNone(old["gehaald"])
+
     def test_extra_cards_named_after_v70_unnamed_before(self):
         put(self.db, {"updatedAt": 1, "plan": {}, "cardLog": [D(2), D(1), D(0)],
                       "cardEx": [{"date": D(1), "n": "Plank"}, {"date": D(0), "n": "Squats"}]})

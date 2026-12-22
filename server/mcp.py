@@ -38,7 +38,8 @@ TOOLS = [
     {
         "name": "trainingen",
         "description": "Gedane sessies per datum: sessie A/B, rondes totaal, per oefening rondes gedaan "
-        "van gepland. Plus de extra kaarten (tussendoor-oefeningen, één ronde per kaart) met datum en oefening.",
+        "van gepland, het doel per ronde en gehaald: het aantal herhalingen of seconden per ronde "
+        "(null bij sessies van voor v89: niet bijgehouden). Plus de extra kaarten (tussendoor-oefeningen, één ronde per kaart) met datum en oefening.",
         "inputSchema": RANGE,
     },
     {
@@ -136,7 +137,8 @@ def overzicht(s, args, meta):
 def trainingen(s, args, meta):
     van, tot = span(args)
     out = [{"datum": x["date"], "sessie": x.get("type"), "rondes": x.get("sets"),
-            "oefeningen": [{"oefening": e.get("n"), "gedaan": e.get("d"), "gepland": e.get("s")} for e in x.get("ex") or []]}
+            "oefeningen": [{"oefening": e.get("n"), "gedaan": e.get("d"), "gepland": e.get("s"),
+                            "doel": e.get("r"), "gehaald": e.get("g")} for e in x.get("ex") or []]}
            for x in s.get("sessions") or [] if within(x.get("date"), van, tot)]
     # cardEx (sinds v70) zegt welke oefening; oudere kaarten hebben alleen een datum in cardLog
     extra = [{"datum": x["date"], "oefening": x.get("n")} for x in s.get("cardEx") or [] if within(x.get("date"), van, tot)]
