@@ -287,7 +287,7 @@ Nog zonder paar, en voorlopig niet nodig omdat ze niet in je programma's staan: 
 
 ### Warming-up (6 stappen)
 
-De zes stappen van de warming-up (`WARM` in de code). Zelfde werkwijze als de paren hierboven: twee referenties, het **pareblok**, dan de regel van de stap. Sla op als `assets/_raw/warm-<naam>.jpg` (of .png). Het warming-upscherm toont het paar boven de naam van de stap. Klaar (20 dec): Polsen, Armcirkels, Schouderbladen, Plank naar down dog, Heupen. Nog te maken: Diepe squats.
+De zes stappen van de warming-up (`WARM` in de code). Zelfde werkwijze als de paren hierboven: twee referenties, het **pareblok**, dan de regel van de stap. Sla op als `assets/_raw/warm-<naam>.jpg` (of .png). Het warming-upscherm toont het paar boven de naam van de stap. Alle zes klaar (22 dec): Polsen, Armcirkels, Schouderbladen, Plank naar down dog, Heupen, Diepe squats.
 
 Knippen (de naam is de stapnaam in kleine letters met streepjes; de app pakt het vanzelf op):
 
