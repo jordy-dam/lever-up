@@ -112,6 +112,18 @@ label{display:block;font-weight:600;margin:12px 0 6px}
 .mleg{display:flex;align-items:flex-end;gap:6px;margin-top:14px;font-size:12px;color:var(--muted);font-weight:600}
 .mleg i{display:block;height:10px;border-radius:3px;margin-bottom:4px}.mleg span{flex:1;text-align:center}
 .mleg .l0 i{background:rgba(255,255,255,.16)}.mleg .l1 i{background:color-mix(in srgb,var(--accent) 34%,transparent)}.mleg .l2 i{background:color-mix(in srgb,var(--accent) 50%,transparent)}.mleg .l3 i{background:color-mix(in srgb,var(--accent) 67%,transparent)}.mleg .l4 i{background:color-mix(in srgb,var(--accent) 84%,transparent)}.mleg .l5 i{background:var(--accent)}
+#m3 canvas{display:block;width:100%;height:min(52vh,420px);touch-action:pan-y;cursor:grab}
+#m3seg[hidden]{display:none}
+.mchips{margin-top:14px}
+.mchips .chip{display:inline-flex;align-items:center;gap:8px}
+.mchips i{width:12px;height:12px;border-radius:50%;flex:none;background:rgba(255,255,255,.16)}
+.mchips .l1{background:color-mix(in srgb,var(--accent) 34%,transparent)}.mchips .l2{background:color-mix(in srgb,var(--accent) 50%,transparent)}.mchips .l3{background:color-mix(in srgb,var(--accent) 67%,transparent)}.mchips .l4{background:color-mix(in srgb,var(--accent) 84%,transparent)}.mchips .l5{background:var(--accent)}
+.mchips .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.mname{margin:18px 0 6px;font-size:18px}
+.mlist{list-style:none;margin:0;padding:0}
+.mlist li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:15px;font-weight:600}
+.mlist li:first-child{border-top:0}
+.mlist small{color:var(--muted);font-size:14px;font-weight:500;white-space:nowrap}
 .mkey{margin-top:14px;font-size:14px;line-height:1.5}
 .mkey p{margin-bottom:4px}
 .mkey p::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;background:var(--accent);vertical-align:-1px}
@@ -1437,26 +1449,74 @@ function padPanel(){
 /* weekkaart: rondes per spiergroep sinds maandag (secundair telt 0,4), vaste schaal zodat een lichte week er licht uitziet. Een extra kaart telt als één ronde */
 var MSTEPS=[3,6,10,15];
 var MPARTS=[["borst",["chest"]],["schouders",["front_delt","rear_delt"]],["rug",["lats","upper_back","lower_back"]],["armen",["triceps","biceps","forearms"]],["core",["abs","obliques","hip_flexors"]],["benen",["glutes","quads","hamstrings","calves"]]];
+/* rondes per spiergroep plus de oefeningen erachter: {load:{chest:3.4}, by:{chest:[{n,d,p}]}} (p = primair) */
+function weekLoad(){
+  var cut=weekStart(new Date()).getTime(),load={},by={};
+  function add(n,d,date){
+    var m=MUSCLES[String(n).toLowerCase()];if(!m||!d||parseYmd(date).getTime()<cut)return;
+    m.forEach(function(g,i){g.forEach(function(k){
+      load[k]=(load[k]||0)+d*(i?.4:1);
+      var l=by[k]=by[k]||[],x=l.filter(function(y){return y.n===n;})[0];
+      if(x)x.d+=d;else l.push({n:n,d:d,p:!i});
+    });});
+  }
+  S.sessions.forEach(function(x){(x.ex||[]).forEach(function(e){add(e.n,e.d,x.date);});});
+  (S.cardEx||[]).forEach(function(x){add(x.n,1,x.date);});
+  return {load:load,by:by};
+}
+function mLevel(v){if(!v)return 0;for(var i=0;i<MSTEPS.length;i++)if(v<MSTEPS[i])return i+1;return 5;}
+var mSel=null,mView="front",M3=null;
 function muscleCard(){
-  var cut=weekStart(new Date()).getTime(),load={},keys=Object.keys(MLABEL);
-  S.sessions.forEach(function(x){
-    if(!x.ex||parseYmd(x.date).getTime()<cut)return;
-    x.ex.forEach(function(e){var m=MUSCLES[String(e.n).toLowerCase()];if(!m)return;m[0].forEach(function(k){load[k]=(load[k]||0)+e.d;});m[1].forEach(function(k){load[k]=(load[k]||0)+e.d*.4;});});
-  });
-  (S.cardEx||[]).forEach(function(x){
-    var m=MUSCLES[String(x.n).toLowerCase()];if(!m||parseYmd(x.date).getTime()<cut)return;
-    m[0].forEach(function(k){load[k]=(load[k]||0)+1;});m[1].forEach(function(k){load[k]=(load[k]||0)+.4;});
-  });
-  function lv(k){var v=load[k]||0;if(!v)return 0;for(var i=0;i<MSTEPS.length;i++)if(v<MSTEPS[i])return i+1;return 5;}
-  /* tekst per lichaamsdeel i.p.v. 16 spiergroepen: twee korte regels; de kaart zelf toont het detail */
-  var parts=MPARTS.map(function(p){return {n:p[0],v:p[1].reduce(function(t,k){return t+(load[k]||0);},0)};});
-  var top=parts.filter(function(p){return p.v>0;}).sort(function(a,b){return b.v-a.v;}).slice(0,2),none=parts.filter(function(p){return !p.v;}),least=parts.slice().sort(function(a,b){return a.v-b.v;})[0];
-  function nm(l){var n=l.map(function(p){return p.n;});return n.length>1?n.slice(0,-1).join(", ")+" en "+n[n.length-1]:n[0];}
+  var w=weekLoad(),load=w.load;
   var leg=["0","1–2","3–5","6–9","10–14","15+"].map(function(t,i){return '<span class="l'+i+'"><i></i>'+t+'</span>';}).join("");
-  var map=muscleMap(function(r){var l=lv(r);return l?"l"+l:"";});
-  return '<div class="panel"><div class="k mk">Wat je traint <span>deze week, sinds maandag</span></div>'+map+
+  var map=muscleMap(function(r){var l=mLevel(load[r]);return l?"l"+l:"";});
+  return '<div class="panel"><div class="k mk">Wat je traint <span>deze week, sinds maandag</span></div>'+
+    '<div id="m3">'+map+'</div>'+
+    '<div class="seg" id="m3seg" role="group" aria-label="Kant van het lichaam" hidden>'+[["front","Voorkant"],["back","Achterkant"]].map(function(x){return '<button data-act="mview" data-v="'+x[0]+'" aria-pressed="'+(mView===x[0])+'">'+x[1]+'</button>';}).join("")+'</div>'+
     '<div class="mleg" role="img" aria-label="Kleur per spiergroep: rondes deze week, van licht naar zwaar">'+leg+'</div>'+
-    '<p class="mtxt">'+(!top.length?'Nog geen training deze week.':'<b>Meest:</b> '+nm(top)+'<br>'+(none.length?'<b>Nog niets:</b> '+nm(none):'<b>Minst:</b> '+nm([least])))+'</p></div>';
+    '<div class="chips mchips" role="group" aria-label="Kies een spiergroep">'+Object.keys(MLABEL).map(function(k){return '<button class="chip" data-act="mus" data-v="'+k+'" aria-pressed="'+(mSel===k)+'"><i class="l'+mLevel(load[k])+'"></i>'+MLABEL[k]+'</button>';}).join("")+'</div>'+
+    '<div id="mdet" aria-live="polite">'+muscleDetail(w)+'</div></div>';
+}
+function muscleDetail(w){
+  var load=w.load;
+  if(!mSel){
+    /* tekst per lichaamsdeel i.p.v. 16 spiergroepen: twee korte regels; de kaart zelf toont het detail */
+    var parts=MPARTS.map(function(p){return {n:p[0],v:p[1].reduce(function(t,k){return t+(load[k]||0);},0)};});
+    var top=parts.filter(function(p){return p.v>0;}).sort(function(a,b){return b.v-a.v;}).slice(0,2),none=parts.filter(function(p){return !p.v;}),least=parts.slice().sort(function(a,b){return a.v-b.v;})[0];
+    var nm=function(l){var n=l.map(function(p){return p.n;});return n.length>1?n.slice(0,-1).join(", ")+" en "+n[n.length-1]:n[0];};
+    return '<p class="mtxt">'+(!top.length?'Nog geen training deze week.':'<b>Meest:</b> '+nm(top)+'<br>'+(none.length?'<b>Nog niets:</b> '+nm(none):'<b>Minst:</b> '+nm([least])))+'</p>';
+  }
+  var row=function(n,t){return '<li><span>'+esc(n)+'</span><small>'+t+'</small></li>';};
+  var did=(w.by[mSel]||[]).slice().sort(function(a,b){return b.p-a.p||b.d-a.d;});
+  var h='<h3 class="mname">'+MLABEL[mSel]+'</h3>'+(did.length?'<ul class="mlist">'+did.map(function(x){return row(x.n,x.d+(x.d===1?' ronde':' rondes')+(x.p?'':', helpt mee'));}).join("")+'</ul>':'<p class="mtxt" style="margin-top:4px">Deze week nog niet getraind.</p>');
+  /* oefeningen met deze spier als primaire spier: eerst wat al in je programma zit */
+  var opts=ALL.filter(function(c){var m=MUSCLES[c.n.toLowerCase()];return m&&m[0].indexOf(mSel)>-1&&hasGear(c.id);}).map(function(c){
+    var i=["A","B"].filter(function(t){return S.plan[t].some(function(e){return e.n===c.n;});});return {n:c.n,l:c.l,i:i};
+  }).sort(function(a,b){return (b.i.length>0)-(a.i.length>0)||a.l-b.l;}).slice(0,5);
+  if(opts.length)h+='<div class="chips-k">Oefeningen voor deze spier</div><ul class="mlist">'+opts.map(function(o){return row(o.n,o.i.length?'in sessie '+o.i.join(" en "):o.l>3?'doelstap':'niveau '+o.l);}).join("")+'</ul><button class="btn2" style="width:100%;margin-top:12px" data-act="edit">Programma aanpassen</button>';
+  return h;
+}
+function muscleSync(turn){
+  var w=weekLoad(),d=document.getElementById("mdet");if(!d)return;
+  d.innerHTML=muscleDetail(w);
+  document.querySelectorAll('#app [data-act="mus"]').forEach(function(b){var on=b.getAttribute("data-v")===mSel;b.setAttribute("aria-pressed",on);if(on)b.parentNode.scrollTo({left:b.offsetLeft-b.parentNode.offsetLeft-18,behavior:REDUCE?"auto":"smooth"});});
+  document.querySelectorAll('#app [data-act="mview"]').forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute("data-v")===mView);});
+  if(M3)M3.update({sel:mSel,view:mView,turn:turn});
+}
+function muscleSelect(k){
+  mSel=mSel===k?null:k;
+  if(mSel&&VIEWREG[mView].indexOf(mSel)<0)mView=mView==="front"?"back":"front";
+  muscleSync();
+}
+/* 3D-spierkaart; lukt laden of WebGL niet, dan blijft de platte kaart staan */
+function mount3d(){
+  var el=document.getElementById("m3");if(!el)return;
+  import("./assets/muscles3d/muscles3d.js").then(function(M){
+    if(!el.isConnected)return;var load=weekLoad().load;
+    return M.mount(el,{sel:mSel,view:mView,level:function(k){return mLevel(load[k]);},onpick:function(k){if(k)muscleSelect(k);else if(mSel)muscleSelect(mSel);},onview:function(v){mView=v;muscleSync(false);}}).then(function(){
+      M3=M;var sg=document.getElementById("m3seg");if(sg&&el.isConnected)sg.hidden=false;
+    });
+  }).catch(function(e){console.warn("3D-spierkaart niet beschikbaar",e);});
 }
 function milesPanel(){
   var B=badgeList(),got=function(b){return S.badges&&S.badges[b.id]!==undefined||b.ok;},earned=B.filter(got),nxt=B.filter(function(b){return !got(b);})[0];
@@ -1680,7 +1740,7 @@ function measBody(){
 }
 
 /* zichtbaar onderaan Profiel; gelijk houden met VERSION in sw.js */
-var APP_V="v86";
+var APP_V="v87";
 var REST_OPTS=[30,60,90,120,180];
 function stepper(key,label,sub){
   return '<div class="stp"><button class="ib" data-act="cfgstep" data-k="'+key+'" data-d="-1" aria-label="Minder">&minus;</button><span class="stpv" aria-label="'+label+'">'+sub+'</span><button class="ib" data-act="cfgstep" data-k="'+key+'" data-d="1" aria-label="Meer">+</button></div>';
@@ -1736,7 +1796,7 @@ function render(){
     html=(hasHead?header():"")+(DEMO?'<p class="muted" style="text-align:center;font-size:13px;margin:'+(hasHead?'-8px':'0')+' 0 12px">Voorbeeldgegevens, er wordt niets opgeslagen</p>':"")+body+tabBar();
   }
   document.getElementById("app").innerHTML=html;
-  bindCarousel();
+  bindCarousel();mount3d();
   if(sel){var nf=document.querySelector("#app "+sel);if(nf)try{nf.focus({preventScroll:true});if(caret!=null)nf.setSelectionRange(caret,caret);}catch(e){}}
 }
 
@@ -1751,6 +1811,8 @@ document.getElementById("app").addEventListener("click",function(ev){
     S.draft={type:v,done:{}};save();render();return;
   }
   if(act==="finish"){finishSession();return;}
+  if(act==="mus"){muscleSelect(v);return;}
+  if(act==="mview"){mView=v;muscleSync(true);return;}
   if(act==="skills"){skillsOpen=true;render();window.scrollTo(0,0);return;}
   if(act==="skillsclose"){skillsOpen=false;render();return;}
   if(act==="skill"){var sid=b.getAttribute("data-id"),rb=rankIdx(),gm=goalShift(sid,function(){if(v==="nieuw")delete skills()[sid];else skills()[sid]=v;});save();render();toast(gm||(v==="beheerst"?pick(SKILL_LINES):"Status bijgewerkt"));if(gm)confetti();afterRank(rb);checkBadges();return;}
@@ -1843,7 +1905,7 @@ document.getElementById("app").addEventListener("click",function(ev){
   if(act==="open"){detail=+b.getAttribute("data-i");try{history.pushState({lu:"d"},"");}catch(e){}render();window.scrollTo(0,0);return;}
   if(act==="close"){stopTimer();if(history.state&&history.state.lu==="d"){history.back();return;}detail=null;render();return;}
   if(act==="tstart"){runTimer(+v);return;}
-  if(act==="edit"){detail=null;bld=JSON.parse(JSON.stringify(S.plan));bldType=S.draft?S.draft.type:nextType();bldLib=false;bldProg=-1;bldName=progName();bldNameTouched=PROGRAMS.every(function(g){return g.n!==bldName;})&&bldName!=="Eigen programma";render();window.scrollTo(0,0);return;}
+  if(act==="edit"){tab="today";detail=null;bld=JSON.parse(JSON.stringify(S.plan));bldType=S.draft?S.draft.type:nextType();bldLib=false;bldProg=-1;bldName=progName();bldNameTouched=PROGRAMS.every(function(g){return g.n!==bldName;})&&bldName!=="Eigen programma";render();window.scrollTo(0,0);return;}
   if(act==="bcancel"){dropBuilder();render();return;}
   if(act==="bty"){bldType=v;render();return;}
   if(act==="bprog"){var g=PROGRAMS[+v],sn=snapB();bld={A:g.A.map(function(id){return entryFrom(cardById(id));}),B:g.B.map(function(id){return entryFrom(cardById(id));})};bldProg=+v;if(!bldNameTouched)bldName=g.n;render();toast("Programma "+g.n+" geladen",function(){restoreB(sn);});return;}

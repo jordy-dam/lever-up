@@ -1,7 +1,7 @@
 /* Lever-up service worker: app-schil vooraf in de cache, de rest (plaatjes, lettertype) bij eerste gebruik.
    De pagina zelf komt eerst van het netwerk (nieuwe versie meteen) en alleen offline uit de cache; plaatjes en lettertype komen uit de cache en worden op de achtergrond ververst.
    Verander VERSION om de oude cache bij het volgende bezoek leeg te gooien. */
-var VERSION="lever-up-v86";
+var VERSION="lever-up-v87";
 var CORE=[
   "lever-up.html",
   "manifest.webmanifest",
@@ -11,6 +11,9 @@ var CORE=[
   "assets/fonts/figtree-latin.woff2",
   "assets/lev/avatar.webp",
   "assets/lev/face-cheer.webp",
+  "assets/muscles3d/muscles3d.js",
+  "assets/muscles3d/three.module.min.js",
+  "assets/muscles3d/body.bin",
   "assets/muscles/m/back-body.png",
   "assets/muscles/m/back-calves.png",
   "assets/muscles/m/back-forearms.png",
