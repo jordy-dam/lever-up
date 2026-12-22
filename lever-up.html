@@ -116,13 +116,12 @@ label{display:block;font-weight:600;margin:12px 0 6px}
 #m3seg[hidden]{display:none}
 .mchips{margin-top:14px}
 .mchips .chip{display:inline-flex;align-items:center;gap:8px}
-.mchips i{width:12px;height:12px;border-radius:50%;flex:none;background:rgba(255,255,255,.16)}
-.mchips .l1{background:color-mix(in srgb,var(--accent) 34%,transparent)}.mchips .l2{background:color-mix(in srgb,var(--accent) 50%,transparent)}.mchips .l3{background:color-mix(in srgb,var(--accent) 67%,transparent)}.mchips .l4{background:color-mix(in srgb,var(--accent) 84%,transparent)}.mchips .l5{background:var(--accent)}
 .mchips .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .mname{margin:18px 0 6px;font-size:18px}
 .mlist{list-style:none;margin:0;padding:0}
 .mlist li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:15px;font-weight:600}
 .mlist li:first-child{border-top:0}
+.mlist em{display:block;font-style:normal;color:var(--muted);font-size:14px;font-weight:500;margin-top:2px}
 .mlist small{color:var(--muted);font-size:14px;font-weight:500;white-space:nowrap}
 .mkey{margin-top:14px;font-size:14px;line-height:1.5}
 .mkey p{margin-bottom:4px}
@@ -1503,7 +1502,7 @@ function muscleCard(){
     '<div id="m3">'+map+'</div>'+
     '<div class="seg" id="m3seg" role="group" aria-label="Kant van het lichaam" hidden>'+[["front","Voorkant"],["back","Achterkant"]].map(function(x){return '<button data-act="mview" data-v="'+x[0]+'" aria-pressed="'+(mView===x[0])+'">'+x[1]+'</button>';}).join("")+'</div>'+
     '<div class="mleg" role="img" aria-label="Kleur per spiergroep: rondes deze week, van licht naar zwaar">'+leg+'</div>'+
-    '<div class="chips mchips" role="group" aria-label="Kies een spiergroep">'+Object.keys(MLABEL).map(function(k){return '<button class="chip" data-act="mus" data-v="'+k+'" aria-pressed="'+(mSel===k)+'"><i class="l'+mLevel(load[k])+'"></i>'+MLABEL[k]+'</button>';}).join("")+'</div>'+
+    '<div class="chips mchips" role="group" aria-label="Kies een spiergroep">'+Object.keys(MLABEL).map(function(k){return '<button class="chip" data-act="mus" data-v="'+k+'" aria-pressed="'+(mSel===k)+'">'+MLABEL[k]+'</button>';}).join("")+'</div>'+
     '<div id="mdet" aria-live="polite">'+muscleDetail(w)+'</div></div>';
 }
 function muscleDetail(w){
@@ -1515,14 +1514,18 @@ function muscleDetail(w){
     var nm=function(l){var n=l.map(function(p){return p.n;});return n.length>1?n.slice(0,-1).join(", ")+" en "+n[n.length-1]:n[0];};
     return '<p class="mtxt">'+(!top.length?'Nog geen training deze week.':'<b>Meest:</b> '+nm(top)+'<br>'+(none.length?'<b>Nog niets:</b> '+nm(none):'<b>Minst:</b> '+nm([least])))+'</p>';
   }
-  var row=function(n,t){return '<li><span>'+esc(n)+'</span><small>'+t+'</small></li>';};
-  var did=(w.by[mSel]||[]).slice().sort(function(a,b){return b.p-a.p||b.d-a.d;});
-  var h='<h3 class="mname">'+MLABEL[mSel]+'</h3>'+(did.length?'<ul class="mlist">'+did.map(function(x){return row(x.n,x.d+(x.d===1?' ronde':' rondes')+(x.p?'':', helpt mee'));}).join("")+'</ul>':'<p class="mtxt" style="margin-top:4px">Deze week nog niet getraind.</p>');
-  /* oefeningen met deze spier als primaire spier: eerst wat al in je programma zit */
-  var opts=ALL.filter(function(c){var m=MUSCLES[c.n.toLowerCase()];return m&&m[0].indexOf(mSel)>-1&&hasGear(c.id);}).map(function(c){
-    var i=["A","B"].filter(function(t){return S.plan[t].some(function(e){return e.n===c.n;});});return {n:c.n,l:c.l,i:i};
-  }).sort(function(a,b){return (b.i.length>0)-(a.i.length>0)||a.l-b.l;}).slice(0,5);
-  if(opts.length)h+='<div class="chips-k">Oefeningen voor deze spier</div><ul class="mlist">'+opts.map(function(o){return row(o.n,o.i.length?'in sessie '+o.i.join(" en "):o.l>3?'doelstap':'niveau '+o.l);}).join("")+'</ul><button class="btn2" style="width:100%;margin-top:12px" data-act="edit">Programma aanpassen</button>';
+  /* één lijst: eerst wat je deze week deed (rechts de rondes), dan aangevuld tot vijf met oefeningen die deze spier primair trainen, je programma voorop */
+  var inPlan=function(n){return ["A","B"].filter(function(t){return S.plan[t].some(function(e){return e.n.toLowerCase()===n.toLowerCase();});});};
+  var row=function(n,sub,t){return '<li><span>'+esc(n)+(sub?'<em>'+sub+'</em>':'')+'</span>'+(t?'<small>'+t+'</small>':'')+'</li>';};
+  var did=(w.by[mSel]||[]).slice().sort(function(a,b){return b.p-a.p||b.d-a.d;}),seen=did.map(function(x){return x.n.toLowerCase();});
+  var all=ALL.filter(function(c){var m=MUSCLES[c.n.toLowerCase()];return m&&m[0].indexOf(mSel)>-1&&hasGear(c.id);});
+  var more=all.filter(function(c){return seen.indexOf(c.n.toLowerCase())<0;}).map(function(c){return {n:c.n,l:c.l,i:inPlan(c.n)};})
+    .sort(function(a,b){return (b.i.length>0)-(a.i.length>0)||a.l-b.l;}).slice(0,Math.max(0,5-did.length));
+  var plan=function(i){return i.length?'In sessie '+i.join(" en "):'';};
+  var h='<h3 class="mname">'+MLABEL[mSel]+'</h3><p class="mtxt" style="margin-top:4px">'+(did.length?'Rondes van deze week':'Deze week nog niet getraind.')+'</p>';
+  if(did.length||more.length)h+='<ul class="mlist">'+did.map(function(x){return row(x.n,[plan(inPlan(x.n)),x.p?'':'helpt mee'].filter(Boolean).join(", ").replace(/^h/,"H"),x.d+(x.d===1?' ronde':' rondes'));}).join("")+
+    more.map(function(o){return row(o.n,plan(o.i)||(o.l>3?'Doelstap':'Niveau '+o.l));}).join("")+'</ul>';
+  if(all.length)h+='<button class="btn2" style="width:100%;margin-top:12px" data-act="edit">Programma aanpassen</button>';
   return h;
 }
 function muscleSync(turn){
@@ -1769,7 +1772,7 @@ function measBody(){
 }
 
 /* zichtbaar onderaan Profiel; gelijk houden met VERSION in sw.js */
-var APP_V="v89";
+var APP_V="v90";
 var REST_OPTS=[30,60,90,120,180];
 function stepper(key,label,sub){
   return '<div class="stp"><button class="ib" data-act="cfgstep" data-k="'+key+'" data-d="-1" aria-label="Minder">&minus;</button><span class="stpv" aria-label="'+label+'">'+sub+'</span><button class="ib" data-act="cfgstep" data-k="'+key+'" data-d="1" aria-label="Meer">+</button></div>';
