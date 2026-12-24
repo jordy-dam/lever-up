@@ -287,7 +287,7 @@ Nog zonder paar, en voorlopig niet nodig omdat ze niet in je programma's staan: 
 
 ### Warming-up (6 stappen)
 
-De zes stappen van de warming-up (`WARM` in de code). Zelfde werkwijze als de paren hierboven: twee referenties, het **pareblok**, dan de regel van de stap. Sla op als `assets/_raw/warm-<naam>.jpg` (of .png). Het warming-upscherm toont het paar boven de naam van de stap. Alle zes klaar (22 dec): Polsen, Armcirkels, Schouderbladen, Plank naar down dog, Heupen, Diepe squats.
+De zes stappen van de warming-up (`WARM` in de code). Zelfde werkwijze als de paren hierboven: twee referenties, het **pareblok**, dan de regel van de stap. Sla op als `assets/_raw/warm-<naam>.jpg` (of .png). Het warming-upscherm toont het paar boven de naam van de stap. Alle zes klaar (22 dec): Polsen, Armcirkels, Schouderbladen, Plank naar down dog, Heupen, Diepe squats. Polsen heeft sinds 24 dec ook eigen paren voor de delen Losdraaien (`polsen-losdraaien`, losse vuisten) en Rekken (`polsen-rekken`, arm gestrekt, andere hand buigt de pols).
 
 Knippen (de naam is de stapnaam in kleine letters met streepjes; de app pakt het vanzelf op):
 
@@ -298,6 +298,18 @@ python3 tools/pair-cut.py assets/_raw/warm-diepe-squats.jpg assets/exercises die
 **Polsen** (`warm-polsen.png`)
 ```
 Oefening: polsen opwarmen op handen en knieën, op een dunne donkergrijze mat. Links: Lev op handen en knieën, handen plat op de mat recht onder zijn schouders, vingers wijzen naar voren, armen gestrekt; hij leunt iets naar voren zodat zijn schouders net voorbij zijn vingertoppen komen. Rechts: dezelfde houding, maar de handen zijn omgedraaid: handpalmen plat op de mat, vingers wijzen naar zijn knieën, armen gestrekt; hij leunt iets naar achteren, billen richting zijn hielen. In beide panelen een rechte rug en de knieën op dezelfde plek.
+```
+
+**Polsen, deel Losdraaien** (`warm-polsen-losdraaien.jpg`), klaar
+
+Eigen paar voor het eerste deel van Polsen (staand, polsen draaien); het paar hierboven blijft voor de twee delen op de mat. Van dichterbij dan de andere paren, anders zijn de polsen op de telefoon niet te zien. Daarom staat de camera in de regel zelf. Knippen met naam `polsen-losdraaien`. Een deel met een eigen paar heeft `i` in `WARM`.
+```
+Oefening: polsen losdraaien, staand, zonder uitrusting en zonder mat (laat de parallettes uit de referentie weg). Camera, in afwijking van hierboven: Lev schuin van voren, in beeld van zijn pet tot halverwege zijn bovenbenen, met marge boven zijn pet en naast zijn ellebogen. In beide panelen staat Lev rechtop met ontspannen schouders, ellebogen gebogen en dicht langs zijn romp, onderarmen naar voren op borsthoogte, handen als losse vuisten naast elkaar met een handbreedte ertussen. Hij kijkt naar zijn handen. Links: beide polsen omhoog gebogen, de knokkels wijzen naar het plafond. Rechts: beide polsen omlaag gebogen, de knokkels wijzen naar de vloer, halverwege een rustig rondje. Alleen de polsen bewegen: onderarmen, ellebogen, schouders en hoofd staan in beide panelen op precies dezelfde plek. Beide handen volledig zichtbaar, vijf vingers per hand, niets voor de polsen.
+```
+
+Variant met de vingers in elkaar (niet gebruikt; de losse vuisten hierboven zijn gekozen):
+```
+Oefening: polsen losdraaien met de vingers in elkaar, staand, zonder uitrusting en zonder mat (laat de parallettes uit de referentie weg). Camera, in afwijking van hierboven: Lev schuin van voren, in beeld van zijn pet tot halverwege zijn bovenbenen, met marge boven zijn pet en naast zijn ellebogen. In beide panelen staat Lev rechtop met ontspannen schouders, ellebogen gebogen en los van zijn romp, handen voor zijn borst met de handpalmen tegen elkaar en de vingers losjes in elkaar gevlochten. Hij kijkt naar zijn handen. Links: de gevouwen handen zijn naar zijn linkerkant gekanteld, de ene pols hoger dan de andere. Rechts: de gevouwen handen zijn naar zijn rechterkant gekanteld, nu is de andere pols hoger, halverwege een rustig rondje. De handen blijven in beide panelen gevouwen en op dezelfde plek voor zijn borst; alleen de polsen kantelen en de onderarmen bewegen licht mee. Schouders, romp en hoofd staan stil. Beide handen volledig zichtbaar, de vingers om en om en natuurlijk gevlochten, vijf per hand, niets voor de polsen.
 ```
 
 **Plank naar down dog** (`warm-plank-naar-down-dog.png`)

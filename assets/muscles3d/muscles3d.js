@@ -61,12 +61,15 @@ function tick(now){
   draw();if(goal!==null)raf=requestAnimationFrame(tick);
 }
 function paint(){
-  const css=getComputedStyle(document.documentElement),acc=new T.Color(css.getPropertyValue("--accent").trim()||"#c6f432"),base=new T.Color("#45537c"),plain=new T.Color("#5b6992"),bg=new T.Color("#1b2a4d");
+  const css=getComputedStyle(document.documentElement),acc=new T.Color(css.getPropertyValue("--accent").trim()||"#c6f432"),base=new T.Color("#45537c"),plain=new T.Color("#5b6992"),bg=new T.Color("#1b2a4d"),red=new T.Color(css.getPropertyValue("--hot").trim()||"#d9604f");
   parts.forEach(p=>{
     const l=p.g?opt.level(p.g):0,on=p.g&&p.g===opt.sel,c=(p.plain?plain:base).clone();
-    if(l)c.lerp(acc,MIX[l]);
-    if(on&&!l)c.set("#eef2fb");
+    const hot=!!(p.g&&opt.hot&&opt.hot(p.g));
+    if(hot)c.copy(red);else if(l)c.lerp(acc,MIX[l]);
+    if(on&&!l&&!hot)c.set("#eef2fb");
     if(opt.sel&&!on)c.lerp(bg,.62);
+    /* rust nodig: lichte gloed, gedempt zodra een andere spier gekozen is */
+    p.m.material.emissive.copy(red);p.m.material.emissiveIntensity=hot&&(!opt.sel||on)?.35:0;
     p.m.material.color.copy(c);p.m.position.copy(p.n).multiplyScalar(on?4:0);
   });
 }

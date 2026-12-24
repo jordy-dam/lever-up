@@ -18,7 +18,7 @@
 @font-face{font-family:"Figtree";font-style:normal;font-weight:400 700;font-display:swap;src:url(assets/fonts/figtree-latin.woff2) format("woff2")}
 :root{
   --bg:#0e1830; --card:#1b2a4d; --well:#12203f; --edge:rgba(255,255,255,.16); --ink:#eef2fb; --muted:#93a1c4; --glass:var(--card); --line:rgba(255,255,255,.12); --tint:rgba(255,255,255,.07); --vt:var(--ink);
-  --accent:#c6f432; --accent-ink:#1a2305; --accent-soft:color-mix(in srgb,var(--accent) 14%,transparent); --accent-mid:color-mix(in srgb,var(--accent) 42%,transparent);
+  --accent:#c6f432; --accent-ink:#1a2305; --accent-soft:color-mix(in srgb,var(--accent) 14%,transparent); --hot:#d9604f;--hot-ink:#ffb4a8;--accent-mid:color-mix(in srgb,var(--accent) 42%,transparent);
   --violet:#9b5cff; --blue:#3b82f6; --cyan:#35e0ff; --pink:#ff5ca8; --lime:#c6f432; --coral:#ff6b6b; --sun:#ffc933; --sky:#3fb8ff;
   --w:430px; --ew:1px; --sh:0px; --rl:16px; --r:12px; --rs:9px; --rx:6px; --dw:600;
   --display:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -90,6 +90,12 @@ label{display:block;font-weight:600;margin:12px 0 6px}
 .ml.p{background:var(--accent)}
 .ml.s{background:var(--accent-mid)}
 .ml.l1{background:color-mix(in srgb,var(--accent) 34%,transparent)}.ml.l2{background:color-mix(in srgb,var(--accent) 50%,transparent)}.ml.l3{background:color-mix(in srgb,var(--accent) 67%,transparent)}.ml.l4{background:color-mix(in srgb,var(--accent) 84%,transparent)}.ml.l5{background:var(--accent)}
+.ml.hot{background:var(--hot)}
+.mhot{display:flex;gap:10px;align-items:flex-start;margin:16px 0 12px;font-size:15px;line-height:1.45}
+.mhot i{flex:none;width:12px;height:12px;margin-top:5px;border-radius:50%;background:var(--hot)}
+.mhot b{color:var(--hot-ink)}
+.mhot.free i{background:var(--accent)}.mhot.free b{color:var(--accent)}.mhot.free.none i{background:var(--muted)}.mhot:has(+.free){margin-bottom:0}.mhot.free{margin-top:8px}
+.chip.hot::before{content:"";display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;background:var(--hot)}
 .eat-in textarea{min-height:104px;resize:vertical;line-height:1.45;display:block}
 .eat-in label{display:block;font-weight:700;margin-bottom:8px}
 .eat-row{display:flex;gap:10px;margin-top:12px}
@@ -304,7 +310,8 @@ h1,h2,h3,.btn,.chip,.clock,.kc-name,.big,.sess b,.facts dd,.nr,.kc-amt,.ex-head 
 .restq{color:var(--muted);font-style:italic;max-width:300px;margin:0}
 .warmwrap{justify-content:center;gap:12px}
 .warmwrap .wname{font-size:30px}
-.warmc{color:var(--muted);font-size:17px;line-height:1.45;max-width:320px;margin:0;min-height:74px}
+.warmc{color:var(--muted);font-size:17px;line-height:1.45;max-width:320px;margin:0;min-height:50px}
+.wpart{margin:0;font-size:18px;font-weight:700;color:var(--ink)}.wpart span{margin-right:8px;color:var(--accent)}
 .warmwrap .restnum{font-size:64px}
 .mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
 .mgrid label{display:block;margin:0 0 6px;font-size:14px;color:var(--muted)}
@@ -983,14 +990,30 @@ function runPos(){
 }
 /* warming-up: vaste reeks voor de eerste oefening van een sessie (zie DECISIONS.md 2026-12-19); uit te zetten bij Instellingen */
 var WARM=[
- {n:"Polsen",c:"Draai eerst je polsen los. Dan op handen en knie\u00ebn: wieg naar voren met je vingers naar voren, daarna vingers naar je knie\u00ebn en leun voorzichtig naar achteren.",s:60},
- {n:"Armcirkels",c:"Grote cirkels met gestrekte armen. Halverwege achteruit.",s:30},
- {n:"Schouderbladen",c:"Plank op gestrekte armen, knie\u00ebn mag. Zak tussen je schouders en duw weer uit, armen blijven recht.",s:30},
- {n:"Plank naar down dog",c:"Plank op gestrekte armen. Duw je heupen omhoog en naar achteren tot een omgekeerde V, hielen richting de vloer. Rustig terug naar de plank.",s:30},
- {n:"Heupen",c:"Handen in je zij, grote rondjes met je heupen. Halverwege: om en om een knie hoog optrekken.",s:30},
- {n:"Diepe squats",c:"Rustig zakken, even onderin blijven, weer omhoog.",s:30}
+ {n:"Polsen",p:[
+  {t:"Losdraaien",c:"Losse vuisten, draai rustige rondjes.",s:20,i:"Polsen losdraaien"},
+  {t:"Rekken",c:"Strek je arm en trek je vingers zacht naar je toe. Wissel bij de piep van arm.",s:30,i:"Polsen rekken",h:1},
+  {t:"Vingers naar voren",c:"Op handen en knie\u00ebn. Wieg rustig naar voren.",s:20},
+  {t:"Vingers naar je knie\u00ebn",c:"Leun voorzichtig naar achteren.",s:20}]},
+ {n:"Armcirkels",p:[
+  {t:"Vooruit",c:"Grote cirkels, armen gestrekt.",s:15},
+  {t:"Achteruit",c:"Zelfde cirkels, andere kant op.",s:15}]},
+ {n:"Schouderbladen",p:[{c:"Plank op gestrekte armen. Zak tussen je schouders en duw weer uit.",s:30}]},
+ {n:"Plank naar down dog",p:[{c:"Duw je heupen omhoog en naar achteren. Rustig terug naar plank.",s:30}]},
+ {n:"Heupen",p:[
+  {t:"Rondjes",c:"Handen in je zij, grote rondjes.",s:15},
+  {t:"Knie\u00ebn optrekken",c:"Om en om een knie hoog.",s:15}]},
+ {n:"Diepe squats",p:[{c:"Rustig zakken, even onderin blijven, weer omhoog.",s:30}]}
 ];
-var warm={i:0,end:0,left:0,iv:0,paused:false,lastN:-1};
+/* i = eigen beeldpaar voor dit deel, h = piep halverwege om van arm te wisselen */
+/* elk deel is een eigen timerstap; g = oefening, k van m = deel. Gewone squats in de sessie: dan geen diepe squats vooraf (dubbel) */
+function warmList(){
+  var plan=(S.draft&&S.plan[S.draft.type])||[],sq=plan.some(function(e){return e.n.toLowerCase()==="squats";}),out=[];
+  var l=WARM.filter(function(w){return !(sq&&w.n==="Diepe squats");});
+  l.forEach(function(w,g){w.p.forEach(function(x,k){out.push({n:w.n,i:x.i||w.n,h:x.h,t:x.t,c:x.c,s:x.s,g:g,gs:l.length,k:k,m:w.p.length});});});
+  return out;
+}
+var warm={l:[],i:0,end:0,left:0,iv:0,paused:false,lastN:-1};
 function warmNeeded(){
   if(cfg().warm===false||!S.draft||S.draft.warm)return false;
   var any=false;Object.keys(S.draft.done||{}).forEach(function(k){(S.draft.done[k]||[]).forEach(function(x){if(x)any=true;});});
@@ -999,16 +1022,17 @@ function warmNeeded(){
 function warmLeft(){return Math.max(0,Math.ceil((warm.paused?warm.left:warm.end-Date.now())/1000));}
 function warmStep(i){
   clearInterval(warm.iv);warm.iv=0;
-  if(i>=WARM.length){warmEnd();return;}
-  warm.i=i;warm.paused=false;warm.lastN=-1;warm.end=Date.now()+WARM[i].s*1000;
+  if(!i)warm.l=warmList();
+  if(i>=warm.l.length){warmEnd();return;}
+  warm.i=i;warm.paused=false;warm.lastN=-1;warm.end=Date.now()+warm.l[i].s*1000;
   audio();wakeOn();render();window.scrollTo(0,0);warm.iv=setInterval(warmTick,250);
 }
 function warmTick(){
   var left=warmLeft(),n=document.getElementById("wnum"),r=document.getElementById("wbar");
   if(n){n.textContent=fmt(left);n.setAttribute("aria-label","Nog "+left+" seconden");}
-  if(r)r.style.width=(100*left/WARM[warm.i].s).toFixed(1)+"%";
+  if(r)r.style.width=(100*left/warm.l[warm.i].s).toFixed(1)+"%";
   if(warm.paused)return;
-  if(left!==warm.lastN){warm.lastN=left;if(left>0&&left<=3)tick();}
+  if(left!==warm.lastN){warm.lastN=left;if(left>0&&left<=3)tick();if(warm.l[warm.i].h&&left===warm.l[warm.i].s/2){vib();beep(1);}}
   if(left<=0){vib();beep(2);warmStep(warm.i+1);}
 }
 function warmPause(){
@@ -1022,14 +1046,15 @@ function warmEnd(){
   runPhase="work";runT.state="idle";render();window.scrollTo(0,0);autoStartTimed();
 }
 function viewWarm(){
-  var w=WARM[warm.i],left=warmLeft(),nx=WARM[warm.i+1];
+  var w=warm.l[warm.i],left=warmLeft(),nx=warm.l[warm.i+1],segs="";
+  for(var j=0;j<w.gs;j++)segs+='<span'+(j===w.g?' class="cur"':'')+'><i style="width:'+(j<w.g?100:j===w.g?Math.round(100*w.k/w.m):0)+'%"></i></span>';
   return '<div class="run"><div class="runtop"><button class="ib x" data-act="runstop" aria-label="Sessie pauzeren"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'+
-    '<div class="runmeta"><b>Warming-up</b><span>Stap '+(warm.i+1)+' van '+WARM.length+'</span></div><span style="width:48px"></span></div>'+
-    '<div class="rsegs" role="img" aria-label="Stap '+(warm.i+1)+' van '+WARM.length+'">'+WARM.map(function(x,j){return '<span'+(j===warm.i?' class="cur"':'')+'><i style="width:'+(j<warm.i?100:0)+'%"></i></span>';}).join('')+'</div>'+
-    '<div class="restwrap warmwrap">'+exImg(w.n)+'<h2 class="wname">'+esc(w.n)+'</h2><p class="warmc">'+esc(w.c)+'</p>'+
+    '<div class="runmeta"><b>Warming-up</b><span>Stap '+(w.g+1)+' van '+w.gs+'</span></div><span style="width:48px"></span></div>'+
+    '<div class="rsegs" role="img" aria-label="Stap '+(w.g+1)+' van '+w.gs+'">'+segs+'</div>'+
+    '<div class="restwrap warmwrap">'+exImg(w.i)+'<h2 class="wname">'+esc(w.n)+'</h2>'+(w.m>1?'<p class="wpart"><span>'+(w.k+1)+' van '+w.m+'</span>'+esc(w.t)+'</p>':'')+'<p class="warmc">'+esc(w.c)+'</p>'+
     '<div class="restnum'+(warm.paused?' held':'')+'" id="wnum" role="timer" aria-label="Nog '+left+' seconden">'+fmt(left)+'</div>'+
     '<div class="drain" role="img" aria-label="Tijd loopt af"><i id="wbar" style="width:'+(100*left/w.s).toFixed(1)+'%"></i></div>'+
-    '<p class="nextup">'+(nx?'Straks: <b>'+esc(nx.n)+'</b>':'Hierna begint je training')+'</p></div>'+
+    '<p class="nextup">'+(nx?'Straks: <b>'+esc(nx.g===w.g?nx.t:nx.n)+'</b>':'Hierna begint je training')+'</p></div>'+
     '<div class="runact"><div class="runrow"><button class="btn2" data-act="wpause">'+(warm.paused?'Verder':'Pauze')+'</button><button class="btn" data-act="wnext">'+(nx?'Volgende':'Start training')+'</button></div>'+
     '<div class="row2"><button class="btn2" data-act="wskip">Warming-up overslaan</button></div></div></div>';
 }
@@ -1347,7 +1372,7 @@ function viewToday(){
   h+='<div class="panel startcard"><div class="k">'+(nm?'Hoi '+esc(nm)+', ':'')+heroLabel()+'</div>'+
     (isG?'<h2>'+esc(plan[0].n)+'</h2><p class="muted">Doel '+shortAmount(plan[0])+' &middot; + '+(plan.length-1)+' ondersteunende oefeningen</p>'+(CUES[gs.id]?'<p class="hcue">'+esc(CUES[gs.id])+'</p>':'')+'<p class="muted">'+nRondes(rs.total)+', ongeveer '+mins+' min</p>':
       '<h2>'+plan.length+' oefeningen</h2><p class="muted">'+(fo?'Focus: '+fo+'. ':'')+nRondes(rs.total)+', ongeveer '+mins+' min</p>')+
-    (started?'<div class="rbar" role="img" aria-label="'+rs.done+' van '+rs.total+' rondes gedaan"><i style="width:'+Math.round(rs.done/rs.total*100)+'%"></i></div>':'<div style="height:14px"></div>')+
+    (started?'<div class="rbar" role="img" aria-label="'+rs.done+' van '+rs.total+' rondes gedaan"><i style="width:'+Math.round(rs.done/rs.total*100)+'%"></i></div>':hotTrain(plan)||'<div style="height:14px"></div>')+
     (pos?'<button class="btn full" data-act="runstart">'+(started?'Verder: oefening '+(pos.i+1)+', ronde '+(pos.k+1):'Start sessie')+'</button>':'<button class="btn full" data-act="finish">Sessie afronden</button>')+
     '<div class="row2"><button class="btn2" data-act="edit">Aanpassen</button>'+(started?'':'<button class="btn2" data-act="type" data-v="'+(type==='A'?'B':'A')+'">Andere sessie</button>')+'</div></div>';
   h+='<h3 style="margin:4px 2px 10px">In deze sessie</h3><div class="panel xlist">';
@@ -1479,9 +1504,11 @@ var MSTEPS=[3,6,10,15];
 var MPARTS=[["borst",["chest"]],["schouders",["front_delt","rear_delt"]],["rug",["lats","upper_back","lower_back"]],["armen",["triceps","biceps","forearms"]],["core",["abs","obliques","hip_flexors"]],["benen",["glutes","quads","hamstrings","calves"]]];
 /* rondes per spiergroep plus de oefeningen erachter: {load:{chest:3.4}, by:{chest:[{n,d,p}]}} (p = primair) */
 function weekLoad(){
-  var cut=weekStart(new Date()).getTime(),load={},by={};
+  var cut=weekStart(new Date()).getTime(),load={},by={},day={};
   function add(n,d,date){
-    var m=MUSCLES[String(n).toLowerCase()];if(!m||!d||parseYmd(date).getTime()<cut)return;
+    var m=MUSCLES[String(n).toLowerCase()];if(!m||!d)return;
+    m.forEach(function(g,i){g.forEach(function(k){var o=day[k]=day[k]||{};o[date]=(o[date]||0)+d*(i?.4:1);});});
+    if(parseYmd(date).getTime()<cut)return;
     m.forEach(function(g,i){g.forEach(function(k){
       load[k]=(load[k]||0)+d*(i?.4:1);
       var l=by[k]=by[k]||[],x=l.filter(function(y){return y.n===n;})[0];
@@ -1490,19 +1517,62 @@ function weekLoad(){
   }
   S.sessions.forEach(function(x){(x.ex||[]).forEach(function(e){add(e.n,e.d,x.date);});});
   (S.cardEx||[]).forEach(function(x){add(x.n,1,x.date);});
-  return {load:load,by:by};
+  return {load:load,by:by,hot:restNeed(day),busy:busyNow(day)};
+}
+/* rust nodig: twee dagen achter elkaar minstens HOTMIN rondes op dezelfde spier, tot er een volle rustdag tussen zit.
+   Los van de weekgrens. Geeft {spier: 0 of 1}: hoeveel dagen geleden de laatste van die twee was */
+var HOTMIN=3;
+function restNeed(day){
+  var ago=function(n){var t=new Date();t.setDate(t.getDate()-n);return ymd(t);},d=[ago(0),ago(1),ago(2)],hot={};
+  Object.keys(day).forEach(function(k){
+    var on=d.map(function(x){return (day[k][x]||0)>=HOTMIN-1e-6;});
+    if(on[1]&&(on[0]||on[2]))hot[k]=on[0]?0:1;
+  });
+  return hot;
+}
+/* spieren die vandaag of gisteren al genoeg deden: nu weer trainen maakt ze rood */
+function busyNow(day){
+  var o={};[0,1].forEach(function(n){var t=new Date();t.setDate(t.getDate()-n);t=ymd(t);Object.keys(day).forEach(function(k){if((day[k][t]||0)>=HOTMIN-1e-6)o[k]=1;});});
+  return o;
+}
+/* wat vandaag wel kan: per vrije spier de lichtste oefening met jouw spullen die geen vermoeide spier als hoofdspier heeft */
+function freeLine(busy){
+  var out=[];
+  DECK.concat(BASIS).filter(function(c){var m=MUSCLES[c.n.toLowerCase()];return m&&hasGear(c.id)&&!m[0].some(function(k){return busy[k];});})
+    .sort(function(a,b){return a.l-b.l;}).forEach(function(c){
+      var ks=MUSCLES[c.n.toLowerCase()][0].filter(function(k){return !out.some(function(x){return x.k.indexOf(k)>-1;});});
+      if(ks.length)out.push({k:ks,n:c.n});
+    });
+  if(!out.length)return '<p class="mhot free none"><i></i><span>Met jouw spullen blijft er vandaag geen oefening over die uitgeruste spieren traint.</span></p>';
+  return '<p class="mhot free"><i></i><span><b>Kan wel:</b> '+out.slice(0,3).map(function(x){return x.k.map(function(k){return MLABEL[k].toLowerCase();}).join(", ").replace(/, ([^,]*)$/," en $1")+' ('+esc(x.n)+')';}).join(", ")+'.</span></p>';
+}
+function hotNote(w){
+  var ks=mSel?(mSel in w.hot?[mSel]:[]):Object.keys(MLABEL).filter(function(k){return k in w.hot;});if(!ks.length)return '';
+  var t=ks.some(function(k){return w.hot[k]===0;}),n=ks.map(function(k){return MLABEL[k].toLowerCase();});
+  return hotLine(mSel?null:n,t);
+}
+/* zelfde waarschuwing op Train: alleen spieren die deze sessie echt traint, zodat een sessie voor andere spieren vrij blijft */
+function hotTrain(plan){
+  var w=weekLoad(),hot=w.hot,ks=Object.keys(MLABEL).filter(function(k){return k in hot&&plan.some(function(e){var m=MUSCLES[e.n.toLowerCase()];return m&&m[0].indexOf(k)>-1;});});
+  if(!ks.length)return '';
+  var n=ks.map(function(k){return MLABEL[k].toLowerCase();});if(n.length>4)n=n.slice(0,3).concat("nog "+(n.length-3));
+  return hotLine(n,ks.some(function(k){return hot[k]===0;}))+freeLine(w.busy);
+}
+function hotLine(n,t){
+  if(n)n=n.length>1?n.slice(0,-1).join(", ")+" en "+n[n.length-1]:n[0];
+  return '<p class="mhot"><i></i><span><b>Rust nodig'+(n?': '+n:'')+'.</b> '+(t?'Gisteren en vandaag getraind, laat die morgen rusten.':'Twee dagen achter elkaar getraind, laat die vandaag rusten.')+'</span></p>';
 }
 function mLevel(v){if(!v)return 0;for(var i=0;i<MSTEPS.length;i++)if(v<MSTEPS[i])return i+1;return 5;}
 var mSel=null,mView="front",M3=null;
 function muscleCard(){
   var w=weekLoad(),load=w.load;
   var leg=["0","1–2","3–5","6–9","10–14","15+"].map(function(t,i){return '<span class="l'+i+'"><i></i>'+t+'</span>';}).join("");
-  var map=muscleMap(function(r){var l=mLevel(load[r]);return l?"l"+l:"";});
+  var map=muscleMap(function(r){if(r in w.hot)return "hot";var l=mLevel(load[r]);return l?"l"+l:"";});
   return '<div class="panel"><div class="k mk">Wat je traint <span>deze week, sinds maandag</span></div>'+
     '<div id="m3">'+map+'</div>'+
     '<div class="seg" id="m3seg" role="group" aria-label="Kant van het lichaam" hidden>'+[["front","Voorkant"],["back","Achterkant"]].map(function(x){return '<button data-act="mview" data-v="'+x[0]+'" aria-pressed="'+(mView===x[0])+'">'+x[1]+'</button>';}).join("")+'</div>'+
     '<div class="mleg" role="img" aria-label="Kleur per spiergroep: rondes deze week, van licht naar zwaar">'+leg+'</div>'+
-    '<div class="chips mchips" role="group" aria-label="Kies een spiergroep">'+Object.keys(MLABEL).map(function(k){return '<button class="chip" data-act="mus" data-v="'+k+'" aria-pressed="'+(mSel===k)+'">'+MLABEL[k]+'</button>';}).join("")+'</div>'+
+    '<div class="chips mchips" role="group" aria-label="Kies een spiergroep">'+Object.keys(MLABEL).map(function(k){return '<button class="chip'+(k in w.hot?' hot':'')+'" data-act="mus" data-v="'+k+'" aria-pressed="'+(mSel===k)+'">'+MLABEL[k]+'</button>';}).join("")+'</div>'+
     '<div id="mdet" aria-live="polite">'+muscleDetail(w)+'</div></div>';
 }
 function muscleDetail(w){
@@ -1512,7 +1582,7 @@ function muscleDetail(w){
     var parts=MPARTS.map(function(p){return {n:p[0],v:p[1].reduce(function(t,k){return t+(load[k]||0);},0)};});
     var top=parts.filter(function(p){return p.v>0;}).sort(function(a,b){return b.v-a.v;}).slice(0,2),none=parts.filter(function(p){return !p.v;}),least=parts.slice().sort(function(a,b){return a.v-b.v;})[0];
     var nm=function(l){var n=l.map(function(p){return p.n;});return n.length>1?n.slice(0,-1).join(", ")+" en "+n[n.length-1]:n[0];};
-    return '<p class="mtxt">'+(!top.length?'Nog geen training deze week.':'<b>Meest:</b> '+nm(top)+'<br>'+(none.length?'<b>Nog niets:</b> '+nm(none):'<b>Minst:</b> '+nm([least])))+'</p>';
+    return hotNote(w)+'<p class="mtxt">'+(!top.length?'Nog geen training deze week.':'<b>Meest:</b> '+nm(top)+'<br>'+(none.length?'<b>Nog niets:</b> '+nm(none):'<b>Minst:</b> '+nm([least])))+'</p>';
   }
   /* één lijst: eerst wat je deze week deed (rechts de rondes), dan aangevuld tot vijf met oefeningen die deze spier primair trainen, je programma voorop */
   var inPlan=function(n){return ["A","B"].filter(function(t){return S.plan[t].some(function(e){return e.n.toLowerCase()===n.toLowerCase();});});};
@@ -1522,7 +1592,7 @@ function muscleDetail(w){
   var more=all.filter(function(c){return seen.indexOf(c.n.toLowerCase())<0;}).map(function(c){return {n:c.n,l:c.l,i:inPlan(c.n)};})
     .sort(function(a,b){return (b.i.length>0)-(a.i.length>0)||a.l-b.l;}).slice(0,Math.max(0,5-did.length));
   var plan=function(i){return i.length?'In sessie '+i.join(" en "):'';};
-  var h='<h3 class="mname">'+MLABEL[mSel]+'</h3><p class="mtxt" style="margin-top:4px">'+(did.length?'Rondes van deze week':'Deze week nog niet getraind.')+'</p>';
+  var h='<h3 class="mname">'+MLABEL[mSel]+'</h3>'+hotNote(w)+'<p class="mtxt" style="margin-top:4px">'+(did.length?'Rondes van deze week':'Deze week nog niet getraind.')+'</p>';
   if(did.length||more.length)h+='<ul class="mlist">'+did.map(function(x){return row(x.n,[plan(inPlan(x.n)),x.p?'':'helpt mee'].filter(Boolean).join(", ").replace(/^h/,"H"),x.d+(x.d===1?' ronde':' rondes'));}).join("")+
     more.map(function(o){return row(o.n,plan(o.i)||(o.l>3?'Doelstap':'Niveau '+o.l));}).join("")+'</ul>';
   if(all.length)h+='<button class="btn2" style="width:100%;margin-top:12px" data-act="edit">Programma aanpassen</button>';
@@ -1544,8 +1614,8 @@ function muscleSelect(k){
 function mount3d(){
   var el=document.getElementById("m3");if(!el)return;
   import("./assets/muscles3d/muscles3d.js").then(function(M){
-    if(!el.isConnected)return;var load=weekLoad().load;
-    return M.mount(el,{sel:mSel,view:mView,level:function(k){return mLevel(load[k]);},onpick:function(k){if(k)muscleSelect(k);else if(mSel)muscleSelect(mSel);},onview:function(v){mView=v;muscleSync(false);}}).then(function(){
+    if(!el.isConnected)return;var w=weekLoad(),load=w.load;
+    return M.mount(el,{sel:mSel,view:mView,level:function(k){return mLevel(load[k]);},hot:function(k){return k in w.hot;},onpick:function(k){if(k)muscleSelect(k);else if(mSel)muscleSelect(mSel);},onview:function(v){mView=v;muscleSync(false);}}).then(function(){
       M3=M;var sg=document.getElementById("m3seg");if(sg&&el.isConnected)sg.hidden=false;
     });
   }).catch(function(e){console.warn("3D-spierkaart niet beschikbaar",e);});
@@ -1772,7 +1842,7 @@ function measBody(){
 }
 
 /* zichtbaar onderaan Profiel; gelijk houden met VERSION in sw.js */
-var APP_V="v90";
+var APP_V="v91";
 var REST_OPTS=[30,60,90,120,180];
 function stepper(key,label,sub){
   return '<div class="stp"><button class="ib" data-act="cfgstep" data-k="'+key+'" data-d="-1" aria-label="Minder">&minus;</button><span class="stpv" aria-label="'+label+'">'+sub+'</span><button class="ib" data-act="cfgstep" data-k="'+key+'" data-d="1" aria-label="Meer">+</button></div>';
@@ -1795,7 +1865,7 @@ function viewProfile(){
     setRow("Rust tussen rondes",stepper("rest","Rust",restSecs()<120?restSecs()+" s":(restSecs()/60)+" min"))+
     setRow("Weekdoel",stepper("goal","Weekdoel",goalSessions()),"sessies per week")+
     '<div class="setcol"><b>Trainingsdagen</b><div class="dayrow" role="group" aria-label="Trainingsdagen">'+[1,2,3,4,5,6,0].map(function(n){return '<button data-act="cfgday" data-v="'+n+'" aria-pressed="'+(trainDays().indexOf(n)>-1)+'">'+DAYN[n]+'</button>';}).join("")+'</div></div>'+
-    setRow("Warming-up voor de sessie",toggle("warm",cfg().warm!==false,"Warming-up voor de sessie"),"polsen, schouders, rug en benen, 3,5 minuut")+
+    setRow("Warming-up voor de sessie",toggle("warm",cfg().warm!==false,"Warming-up voor de sessie"),"polsen, schouders, rug en benen, ongeveer 4 minuten")+
     setRow("Aftellen voor de start",stepper("prep","Aftellen",prepSecs()+" s"),"met piepjes op 3, 2, 1")+
     setRow("Tijdsoefening start zelf",toggle("auto",cfg().auto!==false,"Tijdsoefening start zelf"),"uit: je tikt zelf op Start")+
     setRow("Geluid",toggle("sound",cfg().sound!==false,"Geluid"))+
